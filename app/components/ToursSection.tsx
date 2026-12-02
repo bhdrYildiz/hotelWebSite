@@ -110,26 +110,31 @@ export default function ToursSection({ locale = "tr" }: { locale?: "tr" | "en" }
 
                 <div className="lg:hidden mt-10">
                     <div className="grid grid-cols-2 gap-4">
-                        {tours.map((tour) => (
-                            <div key={`mobile-${tour.id}`} className="relative h-[200px] overflow-hidden shadow-lg group">
-                                <Image
-                                    src={tour.image}
-                                    alt={locale === "en"
-                                        ? enHomeContent.tours.titles[tour.id as keyof typeof enHomeContent.tours.titles] ?? tour.title
-                                        : tour.title}
-                                    fill
-                                    sizes="(max-width: 768px) 50vw, 420px"
-                                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent flex items-end p-4">
-                                    <h3 className="text-white text-sm font-light">
-                                        {locale === "en"
-                                            ? enHomeContent.tours.titles[tour.id as keyof typeof enHomeContent.tours.titles] ?? tour.title
-                                            : tour.title}
-                                    </h3>
-                                </div>
-                            </div>
-                        ))}
+                        {tours.map((tour) => {
+                            const title = locale === "en"
+                                ? enHomeContent.tours.titles[tour.id as keyof typeof enHomeContent.tours.titles] ?? tour.title
+                                : tour.title;
+
+                            return (
+                                <Link
+                                    key={`mobile-${tour.id}`}
+                                    href={locale === "en" ? `/en/tours/${tour.id}` : `/tours/${tour.id}`}
+                                    prefetch={false}
+                                    className="relative h-[200px] overflow-hidden shadow-lg group"
+                                >
+                                    <Image
+                                        src={tour.image}
+                                        alt={title}
+                                        fill
+                                        sizes="(max-width: 768px) 50vw, 420px"
+                                        className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent flex items-end p-4">
+                                        <h3 className="text-white text-sm font-light">{title}</h3>
+                                    </div>
+                                </Link>
+                            );
+                        })}
                     </div>
                 </div>
             </div>

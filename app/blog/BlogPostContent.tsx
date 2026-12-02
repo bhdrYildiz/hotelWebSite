@@ -149,6 +149,7 @@ export default function BlogPostContent({
               : "- SİZİN İÇİN HAZIRLADIĞIMIZ BLOG YAZILARI -"
           }
           backgroundImage="/images/turlar/tur27.jpg"
+          hideCurrentPageOnMobile
           breadcrumbs={[
             { label: isEnglish ? "HOME" : "ANA SAYFA", href: isEnglish ? "/en" : "/" },
             { label: "BLOG", href: blogPath },
@@ -194,11 +195,13 @@ export default function BlogPostContent({
                     <p className="text-xs uppercase tracking-[0.25em] text-gray-500">
                       {post.author ?? "Yıldız Otel Ürgüp"}
                       <span className="mx-3">·</span>
-                      {metaTags.length
-                        ? metaTags.join(", ")
-                        : isEnglish
-                          ? "Cappadocia"
-                          : "Kapadokya"}
+                      <span className="text-[11px] tracking-[0.12em]">
+                        {metaTags.length
+                          ? metaTags.join(", ")
+                          : isEnglish
+                            ? "Cappadocia"
+                            : "Kapadokya"}
+                      </span>
                     </p>
 
                     <h2 className="mt-4 text-3xl md:text-4xl font-semibold text-black leading-tight">

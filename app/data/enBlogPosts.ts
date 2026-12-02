@@ -2,6 +2,43 @@ export const enBlogPosts: Record<
   string,
   { categories: string[]; tags: string[]; content: string }
 > = {
+  "urgup-otel-rehberi-yildiz-otel-kapadokya": {
+    categories: ["Hotel Guide"],
+    tags: [
+      "Cappadocia Hotel",
+      "Ürgüp Hotel",
+      "Hotels in Ürgüp",
+      "Yıldız Hotel Cappadocia",
+      "Cappadocia Accommodation",
+      "Ürgüp Accommodation",
+      "2025 Renovation",
+    ],
+    content: `When choosing a hotel for a Cappadocia trip, location, room features and plans for exploring the region all matter. Located in Ürgüp, Nevşehir, **Yıldız Hotel** is one of the accommodation options for travellers planning to explore Cappadocia from the town centre. The hotel has welcomed guests since 1989 and underwent an extensive renovation in 2025.
+
+## The story of Yıldız Hotel in Ürgüp
+
+Yıldız Hotel began welcoming guests in 1989 in Ürgüp, one of Cappadocia’s notable towns. The family-run hotel continues to host guests from Türkiye and abroad. After more than 35 years of welcoming visitors, it underwent an extensive renovation in 2025. This renewal is part of the hotel’s current accommodation experience.
+
+Learn more about the hotel and its hospitality on the [Yıldız Hotel history page](/en/about).
+
+## Explore Cappadocia from a central Ürgüp location
+
+For travellers looking for centrally located accommodation in Ürgüp, the hotel’s location can make it easier to plan time in town. It is 300 metres from Ürgüp bus terminal and 500 metres from the town bazaar. You can use Ürgüp as a starting point for local dining and shopping as well as for planning visits to other places in the region.
+
+If you would like to include Göreme, Avanos, Uçhisar and nearby valleys in your Cappadocia itinerary, plan the order of your visits according to your transport, the season and current visiting conditions. For a sample route starting in Ürgüp, read our [two-day Cappadocia itinerary](/en/blog/kapadokya-2-gunluk-gezi-plani-urgup-cikisli).
+
+## Room options for different stays
+
+When comparing hotels in Cappadocia, it is useful to check the features of each room rather than assume they are all the same. Yıldız Hotel’s rooms have different layouts and amenities. For example, the **Pool King Suite** features an in-room pool, while the **King Suite with Private Terrace and Jacuzzi** has a private terrace and jacuzzi. The **Suite with Jacuzzi and Balcony** is another option for guests looking for those features.
+
+Other options include Deluxe rooms and the Twin Stone Room, with features varying by room. Compare room size, bed arrangements and amenities with your travel plans on the [rooms page](/en/rooms). Check each room’s current details to find the right accommodation in Ürgüp for your stay.
+
+## Plan your stay in Ürgüp
+
+Staying in Ürgüp gives you a starting point for planning your time in Cappadocia around your own interests. When adding historic sites, valleys and nearby towns to your itinerary, check visiting hours and transport conditions in advance. This helps you consider the hotel’s location alongside the places you want to see and the time you have available.
+
+For details about Yıldız Hotel’s rooms and accommodation options, visit the [rooms page](/en/rooms). For availability and reservation information, see the [reservation page](/en/reservation).`,
+  },
   "kapadokya-2-gunluk-gezi-plani-urgup-cikisli": {
     categories: ["Travel Guide"],
     tags: [

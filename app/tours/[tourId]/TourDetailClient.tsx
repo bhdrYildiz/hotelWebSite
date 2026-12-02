@@ -290,6 +290,7 @@ export default function TourDetailClient({
                     title={pageTitle}
                     subtitle={isEnglish ? detailText.heroSubtitle : "- TUR DETAYLARINI İNCELEYİN -"}
                     backgroundImage={tour.gallery?.[0] ?? tour.image}
+                    hideCurrentPageOnMobile
                     breadcrumbs={[
                         { label: isEnglish ? detailText.home : 'ANA SAYFA', href: isEnglish ? "/en" : '/' },
                         { label: isEnglish ? detailText.tourList : 'TUR VE AKTİVİTELER', href: isEnglish ? "/en/tours" : '/tours' },
@@ -313,7 +314,12 @@ export default function TourDetailClient({
                             </h3>
                             <Accordion type="single" defaultIndex={0}>
                                 {program.map((item, i) => (
-                                    <AccordionItem key={item.title} title={item.title} index={i}>
+                                    <AccordionItem
+                                        key={item.title}
+                                        title={item.title}
+                                        index={i}
+                                        openContentClassName="max-md:max-h-[2000px]"
+                                    >
                                         <p className="text-base text-[#1c2c34] leading-relaxed tracking-wide">{item.description}</p>
                                     </AccordionItem>
                                 ))}

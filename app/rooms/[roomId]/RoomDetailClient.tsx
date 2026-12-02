@@ -5,10 +5,10 @@ import Footer from '@/app/components/Footer';
 import Image from 'next/image';
 import { rooms } from '@/app/data/rooms';
 import { enHomeContent } from '@/app/data/enHomeContent';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { iconMap } from '@/app/constant/iconMap';
-import { Bed, ChevronUp, ChevronDown, Square, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bed, ChevronUp, ChevronDown, Square } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import PageHero from '@/app/components/PageHero';
 import DatePicker from "react-datepicker";
@@ -63,6 +63,8 @@ export default function RoomDetailClient({
     const [selectedImage, setSelectedImage] = useState(0);
     const [isImageLoading, setIsImageLoading] = useState(false);
     const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
+    const imageTouchStart = useRef<{ x: number; y: number } | null>(null);
+    const suppressFullscreenClickUntil = useRef(0);
     const [adults, setAdults] = useState(1);
     const [children, setChildren] = useState(1);
 
@@ -103,7 +105,6 @@ export default function RoomDetailClient({
                     breadcrumbs={[
                         { label: isEnglish ? detailText.home : 'ANA SAYFA', href: isEnglish ? "/en" : "/" },
                         { label: isEnglish ? detailText.roomList : 'ODALAR', href: isEnglish ? "/en/rooms" : '/rooms' },
-                        { label: roomName },
                     ]}
                 />
 
@@ -112,11 +113,38 @@ export default function RoomDetailClient({
                         <div className="w-full lg:w-[60%] space-y-8">
                             <div
                                 onClick={() => {
-                                    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
-                                        setFullscreenIndex(selectedImage);
+                                    if (window.innerWidth < 1024) return;
+                                    if (Date.now() < suppressFullscreenClickUntil.current) {
+                                        suppressFullscreenClickUntil.current = 0;
+                                        return;
                                     }
+                                    setFullscreenIndex(selectedImage);
                                 }}
-                                className="relative w-full h-[320px] sm:h-[420px] lg:h-[500px] mb-4 overflow-hidden cursor-pointer group"
+                                onTouchStart={(event) => {
+                                    const touch = event.touches[0];
+                                    imageTouchStart.current = { x: touch.clientX, y: touch.clientY };
+                                    suppressFullscreenClickUntil.current = 0;
+                                }}
+                                onTouchEnd={(event) => {
+                                    const start = imageTouchStart.current;
+                                    imageTouchStart.current = null;
+                                    if (!start) return;
+
+                                    const touch = event.changedTouches[0];
+                                    const deltaX = touch.clientX - start.x;
+                                    const deltaY = touch.clientY - start.y;
+                                    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+                                    setIsImageLoading(true);
+                                    setSelectedImage((index) =>
+                                        (index + (deltaX < 0 ? 1 : -1) + room.images.length) % room.images.length
+                                    );
+                                    suppressFullscreenClickUntil.current = Date.now() + 500;
+                                }}
+                                onTouchCancel={() => {
+                                    imageTouchStart.current = null;
+                                }}
+                                className="relative w-full h-[320px] sm:h-[420px] lg:h-[500px] mb-4 overflow-hidden cursor-default lg:cursor-pointer group"
                             >
                                 <Image
                                     key={selectedImage}
@@ -126,41 +154,17 @@ export default function RoomDetailClient({
                                     data-critical-image
                                     fill
                                     className={`object-cover transition-all duration-500 ${isImageLoading ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
-                                        } group-hover:scale-110`}
+                                        } lg:group-hover:scale-110`}
                                     onLoadingComplete={() => setIsImageLoading(false)}
                                 />
                                 <div className="lg:hidden">
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedImage((v) => (v - 1 + room.images.length) % room.images.length);
-                                        }}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow"
-                                        aria-label={isEnglish ? detailText.previousImage : "Önceki görsel"}
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedImage((v) => (v + 1) % room.images.length);
-                                        }}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow"
-                                        aria-label={isEnglish ? detailText.nextImage : "Sonraki görsel"}
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-
                                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs bg-black/40 text-white px-3 py-1 rounded-full">
                                         {selectedImage + 1} / {room.images.length}
                                     </div>
                                 </div>
 
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300"></div>
-                                <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="absolute inset-0 bg-black/0 lg:group-hover:bg-black/40 transition-colors duration-300"></div>
+                                <div className="absolute inset-0 hidden lg:flex items-center justify-center">
                                     <div className="flex items-center justify-center transition-all duration-300 opacity-0 translate-y-4 group-hover:opacity-100 group-hover:-translate-y-2">
                                         <span className="text-white text-5xl font-light transition-all duration-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 delay-100">
                                             +
@@ -169,7 +173,7 @@ export default function RoomDetailClient({
                                 </div>
                             </div>
 
-                            <div className="mt-4 flex gap-3 overflow-x-auto pb-1 mb-8 scrollbar-hide overflow-x-hidden lg:grid lg:grid-cols-4 lg:gap-4">
+                            <div className="hidden lg:grid lg:grid-cols-4 lg:gap-4 mt-4 pb-1 mb-8 lg:overflow-x-hidden">
                                 {room.images.map((img, index) => (
                                     <button
                                         key={index}

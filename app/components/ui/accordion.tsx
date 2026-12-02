@@ -37,11 +37,13 @@ export const AccordionItem = ({
     children,
     defaultOpen = false,
     index = 0,
+    openContentClassName = '',
 }: {
     title: string;
     children: React.ReactNode;
     defaultOpen?: boolean;
     index?: number;
+    openContentClassName?: string;
 }) => {
     const context = React.useContext(AccordionContext);
     const isSingle = context?.type === 'single';
@@ -70,7 +72,7 @@ export const AccordionItem = ({
             </button>
 
             <div
-                className={`overflow-hidden transition-[max-height,opacity,padding] duration-500 ease-in-out px-5 text-sm text-[#1c2c34] ${isOpen ? 'max-h-[420px] py-3 opacity-100' : 'max-h-0 py-0 opacity-0'
+                className={`overflow-hidden transition-[max-height,opacity,padding] duration-500 ease-in-out px-5 text-sm text-[#1c2c34] ${isOpen ? `max-h-[420px] py-3 opacity-100 ${openContentClassName}` : 'max-h-0 py-0 opacity-0'
                     }`}
             >
                 {children}

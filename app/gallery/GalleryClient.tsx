@@ -60,7 +60,7 @@ export default function Gallery({ locale = "tr" }: { locale?: "tr" | "en" }) {
                     title={isEnglish ? englishText.title : "GALERİ"}
                     subtitle={isEnglish
                         ? englishText.subtitle
-                        : "- YILDIZ OTEL&apos;İ RESİMLERLE KEŞFEDİN -"}
+                        : "- YILDIZ OTEL'İ RESİMLERLE KEŞFEDİN -"}
                     backgroundImage="/images/otelBahce/resim10.jpeg"
                     breadcrumbs={[
                         { label: isEnglish ? englishText.home : 'ANA SAYFA', href: isEnglish ? "/en" : '/' },
