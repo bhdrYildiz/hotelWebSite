@@ -8,6 +8,10 @@ export const generateMetadata = () => ({
   ],
   alternates: {
     canonical: "https://www.yildizhotelcappadocia.com",
+    languages: {
+      tr: "https://www.yildizhotelcappadocia.com",
+      en: "https://www.yildizhotelcappadocia.com/en",
+    },
   },
   openGraph: {
     title: "Yıldız Otel Ürgüp | Kapadokya Taş Odalar",
@@ -29,7 +33,6 @@ export const generateMetadata = () => ({
 });
 
 import type { NextPage } from "next";
-import Head from "next/head";
 import Header from "./components/Header";
 import Slider from "./components/Slider";
 import AboutSection from "./components/AboutSection";
@@ -44,11 +47,6 @@ import ToursSection from "./components/ToursSection";
 const Home: NextPage = () => {
   return (
     <>
-      <Head>
-        <title>Yıldız Otel Ürgüp</title>
-        <meta name="description" content="Yıldız Otel Cappadocia" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
       <Header />
       <main className="mt-0">
         <section className="relative">

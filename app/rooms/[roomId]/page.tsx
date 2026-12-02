@@ -13,9 +13,9 @@ const roomSeoMap: Record<string, {
     keywords: string[];
 }> = {
     "room-105": {
-        title: "Havuzlu King Suit | Özel Havuzlu Oda Kapadokya - Yıldız Otel Ürgüp",
-        description: "Odaya özel havuzlu king suit. Geleneksel taş mimari ile çağdaş konforun buluştuğu bu odada king size yatak, akıllı TV, minibar ve oturma grubu bulunmaktadır. Balayı ve özel tatil için ideal.",
-        keywords: ["kapadokya havuzlu oda", "ürgüp özel havuzlu suit", "kapadokya havuzlu otel odası", "ürgüp balayı odası havuzlu", "kapadokya king suit"],
+        title: "Özel Havuzlu Oda 105 | Yıldız Otel Ürgüp",
+        description: "Ürgüp'teki 45 m² oda 105'te odaya ait özel havuz bulunur. Büyük yatak, klima, Wi-Fi, akıllı TV, minibar ve oturma grubu özelliklerini inceleyin.",
+        keywords: ["kapadokya özel havuzlu oda", "ürgüp özel havuzlu oda", "yıldız otel oda 105", "kapadokya king suit"],
     },
     "room-301": {
         title: "Özel Teraslı Jakuzili King Suit | Ürgüp Manzaralı - Yıldız Otel Kapadokya",
@@ -28,14 +28,14 @@ const roomSeoMap: Record<string, {
         keywords: ["kapadokya balkonlu jakuzili oda", "ürgüp bahçe manzaralı oda", "kapadokya suit oda balkon", "ürgüp jakuzili balkonlu oda", "kapadokya lüks suite"],
     },
     "room-202": {
-        title: "Deluxe Jakuzili Oda 202 | Kapadokya Taş Mimarili Oda - Yıldız Otel Ürgüp",
-        description: "Ayrı banyo bölümlü jakuzili deluxe oda. Kapadokya'nın tarihi taş mimarisinde konforlu konaklama — akıllı TV, minibar, çay-kahve ikramı. Ürgüp merkezde çift kişilik oda.",
-        keywords: ["kapadokya deluxe jakuzili oda", "ürgüp taş oda jakuzili", "kapadokya deluxe room", "ürgüp çift kişilik jakuzili oda", "kapadokya uygun fiyatlı jakuzili"],
+        title: "Jakuzili Oda 202 | Yıldız Otel Ürgüp",
+        description: "Ürgüp'teki 40 m² oda 202'de jakuzi oda içinde yer alır. Büyük yatak, Wi-Fi, TV, banyo, minibar ve oda servisi özelliklerini inceleyin.",
+        keywords: ["kapadokya jakuzili oda", "ürgüp jakuzili oda", "yıldız otel oda 202", "kapadokya oda 202"],
     },
     "room-203": {
-        title: "Deluxe Jakuzili Oda 203 | Ekstra Yataklı Aile Odası Ürgüp - Yıldız Otel",
-        description: "Geniş çift kişilik yataklı, ek yatak eklenebilen jakuzili deluxe oda. Aile ve üçlü konaklamalar için uygun. TV, ütü, kahve-çay ikramı dahil. Ürgüp merkezde ekonomik konaklama.",
-        keywords: ["kapadokya aile odası jakuzili", "ürgüp ekstra yataklı oda", "kapadokya 3 kişilik jakuzili oda", "ürgüp deluxe room ekstra yatak", "nevşehir aile konaklaması"],
+        title: "Jakuzili Oda 203 | Yıldız Otel Ürgüp",
+        description: "Ürgüp'teki 35 m² oda 203'te jakuzi banyo bölümündedir. Büyük yatak, TV, banyo, minibar ve oda servisi özelliklerini inceleyin.",
+        keywords: ["kapadokya jakuzili oda", "ürgüp jakuzili oda", "jakuzili oda 203", "kapadokya oda 203"],
     },
     "room-104": {
         title: "Deluxe Taş Oda | Doğal Taş Mimarili 3 Kişilik Oda Ürgüp - Yıldız Otel",
@@ -95,7 +95,13 @@ export async function generateMetadata(
                 "max-video-preview": -1,
             },
         },
-        alternates: { canonical: url },
+        alternates: {
+            canonical: url,
+            languages: {
+                tr: url,
+                en: `${BASE_URL}/en/rooms/${room.id}`,
+            },
+        },
         openGraph: {
             title: seo?.title ?? `${room.name} | Yıldız Otel Kapadokya`,
             description,

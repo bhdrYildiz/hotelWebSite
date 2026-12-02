@@ -27,6 +27,10 @@ export const metadata: Metadata = {
     },
     alternates: {
         canonical: "https://www.yildizhotelcappadocia.com/gallery",
+        languages: {
+            tr: "https://www.yildizhotelcappadocia.com/gallery",
+            en: "https://www.yildizhotelcappadocia.com/en/gallery",
+        },
     },
     openGraph: {
         title: "Galeri | Yıldız Otel Kapadokya",

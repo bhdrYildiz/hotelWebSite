@@ -2,20 +2,23 @@ import type { Metadata } from "next";
 import AboutClient from "./AboutClient";
 
 export const metadata: Metadata = {
-    title:
-        "Hakkımızda | Yıldız Otel Kapadokya - Ürgüp’te Taş Oda ve Jakuzili Konaklama",
+    title: "Hakkımızda | Yıldız Hotel Cappadocia - Ürgüp",
     description:
-        "Yıldız Otel Kapadokya, Ürgüp merkezinde taş oda, jakuzili balayı odası...",
+        "Yıldız Hotel Cappadocia, Ürgüp, Nevşehir'de yer alır. Web sitesinde listelenen oda seçeneklerini inceleyin ve konaklamanız hakkında bilgi alın.",
     keywords: [
         "kapadokya otel",
         "ürgüp otelleri",
         "nevşehir otelleri",
-        "balayı otelleri",
         "yıldız otel kapadokya",
         "yıldız otel ürgüp",
-        "kapadokya tatil",
-        "kapadokya otel önerisi",
     ],
+    alternates: {
+        canonical: "https://www.yildizhotelcappadocia.com/about",
+        languages: {
+            tr: "https://www.yildizhotelcappadocia.com/about",
+            en: "https://www.yildizhotelcappadocia.com/en/about",
+        },
+    },
 
     robots: {
         index: true,
@@ -30,21 +33,16 @@ export const metadata: Metadata = {
         },
     },
 
-    alternates: {
-        canonical: "https://www.yildizhotelcappadocia.com/about",
-    },
-
     openGraph: {
         title: "Hakkımızda | Yıldız Otel Kapadokya",
-        description: "Kapadokya’da konforlu ve otantik konaklama için Yıldız Otel...",
+        description:
+            "Yıldız Hotel Cappadocia'nın Ürgüp'te listelenen oda seçeneklerini ve konaklama bilgilerini inceleyin.",
         url: "https://www.yildizhotelcappadocia.com/about",
         siteName: "Yıldız Otel Kapadokya",
         images: [
             {
                 url: "https://www.yildizhotelcappadocia.com/images/logo.png",
-                width: 800,
-                height: 600,
-                alt: "Yıldız Otel Kapadokya Taş Oda",
+                alt: "Yıldız Otel Kapadokya logosu",
             },
         ],
         locale: "tr_TR",
@@ -53,7 +51,8 @@ export const metadata: Metadata = {
     twitter: {
         card: "summary_large_image",
         title: "Hakkımızda | Yıldız Otel Kapadokya",
-        description: "Kapadokya’da konforlu ve otantik konaklama için Yıldız Otel...",
+        description:
+            "Yıldız Hotel Cappadocia, Ürgüp, Nevşehir'de yer alır. Oda seçeneklerini inceleyin.",
         images: ["https://www.yildizhotelcappadocia.com/images/logo.png"],
     },
 };

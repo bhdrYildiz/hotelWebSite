@@ -41,6 +41,8 @@ export default function PhotoGallery({ images }: { images: string[] }) {
                 </div>
 
                 <button
+                    type="button"
+                    aria-label="Önceki görsel"
                     onClick={prevImage}
                     className={`cursor-pointer absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full transition-opacity duration-300 ${hovering ? 'opacity-100' : 'opacity-0'
                         }`}
@@ -49,6 +51,8 @@ export default function PhotoGallery({ images }: { images: string[] }) {
                 </button>
 
                 <button
+                    type="button"
+                    aria-label="Sonraki görsel"
                     onClick={nextImage}
                     className={`cursor-pointer absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full transition-opacity duration-300 ${hovering ? 'opacity-100' : 'opacity-0'
                         }`}
@@ -59,18 +63,25 @@ export default function PhotoGallery({ images }: { images: string[] }) {
 
             <div className="flex gap-3 overflow-x-auto overflow-y-hidden no-scrollbar px-1">
                 {images.map((src, i) => (
-                    <Image
+                    <button
                         key={i}
-                        src={src}
-                        alt={`Thumbnail ${i + 1}`}
-                        width={80}
-                        height={50}
+                        type="button"
+                        aria-label={`Görsel ${i + 1}'i göster`}
+                        aria-pressed={activeIndex === i}
                         onClick={() => setActiveIndex(i)}
-                        className={`object-cover w-[120px] h-[80px] cursor-pointer rounded-md border-2 transition-transform duration-300 ${activeIndex === i
-                            ? 'border-[#ab9a8b] scale-105'
-                            : 'border-transparent opacity-60 hover:opacity-100'
-                            }`}
-                    />
+                        className="shrink-0"
+                    >
+                        <Image
+                            src={src}
+                            alt=""
+                            width={80}
+                            height={50}
+                            className={`object-cover w-[120px] h-[80px] cursor-pointer rounded-md border-2 transition-transform duration-300 ${activeIndex === i
+                                ? 'border-[#ab9a8b] scale-105'
+                                : 'border-transparent opacity-60 hover:opacity-100'
+                                }`}
+                        />
+                    </button>
                 ))}
             </div>
         </div>

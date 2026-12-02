@@ -124,7 +124,13 @@ export async function generateMetadata(
                 "max-video-preview": -1,
             },
         },
-        alternates: { canonical: url },
+        alternates: {
+            canonical: url,
+            languages: {
+                tr: url,
+                en: `${BASE_URL}/en/tours/${tour.id}`,
+            },
+        },
         openGraph: {
             title,
             description,

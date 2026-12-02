@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { FaFacebookF, FaInstagram, FaTripadvisor, FaWhatsapp } from "react-icons/fa";
+import type { BlogLocale } from "@/app/blog/blogLocale";
 
 type RecentPost = {
   slug: string;
@@ -26,10 +27,13 @@ function formatDateSide(iso: string) {
 }
 
 export default function BlogSidebar(props: {
+  locale: BlogLocale;
   categories: string[];
   tags: string[];
   recentPosts: RecentPost[];
 }) {
+  const isEnglish = props.locale === "en";
+  const blogPath = isEnglish ? "/en/blog" : "/blog";
   const categories = useMemo(
     () => props.categories.filter(Boolean).slice(0, 10),
     [props.categories]
@@ -54,7 +58,9 @@ export default function BlogSidebar(props: {
 
           <p className="mt-5 text-xl font-light text-[#1c2c34]">Yıldız Otel</p>
           <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-            Kapadokya ve Ürgüp için gezi notları ve kısa öneriler.
+            {isEnglish
+              ? "Travel notes and tips for Ürgüp and Cappadocia."
+              : "Kapadokya ve Ürgüp için gezi notları ve kısa öneriler."}
           </p>
 
           <div className="flex justify-center gap-4 mt-6 text-[#1c2c34]">
@@ -74,7 +80,7 @@ export default function BlogSidebar(props: {
               <FaTripadvisor className="hover:text-[#ab9a8b] transition" />
             </Link>
             <Link
-              href="https://wa.me/905303897163"
+              href="https://wa.me/905325645277"
               aria-label="Whatsapp"
               target="_blank"
               rel="noopener noreferrer"
@@ -85,17 +91,20 @@ export default function BlogSidebar(props: {
           </div>
         </div>
 
-        {/* Arama */}
         <div className="p-6 border-b border-black/10">
-          <form action="/blog" method="get" className="flex">
+          <form action={blogPath} method="get" className="flex">
+            <label htmlFor="blog-search" className="sr-only">
+              {isEnglish ? "Search blog posts" : "Blog yazılarında ara"}
+            </label>
             <input
+              id="blog-search"
               name="q"
-              placeholder="Arama yapın..."
+              placeholder={isEnglish ? "Search..." : "Arama yapın..."}
               className="w-full border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#ab9a8b]"
             />
             <button
               type="submit"
-              aria-label="Arama yapın"
+              aria-label={isEnglish ? "Search" : "Arama yapın"}
               className="shrink-0 w-12 bg-[#1c2c34] text-white hover:bg-[#ab9a8b] transition"
             >
               <span className="text-lg leading-none">⌕</span>
@@ -103,17 +112,16 @@ export default function BlogSidebar(props: {
           </form>
         </div>
 
-        {/* Kategoriler */}
         <div className="p-6 border-b border-black/10">
           <div className="bg-[#1c2c34] text-white px-5 py-4 font-light tracking-wide">
-            Kategoriler
+            {isEnglish ? "Categories" : "Kategoriler"}
           </div>
           <div className="border border-black/10 border-t-0">
             <ul className="divide-y divide-black/10">
               {categories.map((c) => (
                 <li key={c}>
                   <Link
-                    href={`/blog?category=${encodeURIComponent(c)}`}
+                    href={`${blogPath}?category=${encodeURIComponent(c)}`}
                     className="block px-5 py-3 text-sm text-[#1c2c34] hover:bg-black/[0.02]"
                     prefetch={false}
                   >
@@ -125,16 +133,15 @@ export default function BlogSidebar(props: {
           </div>
         </div>
 
-        {/* Recent Posts */}
         <div className="p-6 border-b border-black/10">
           <div className="bg-[#1c2c34] text-white px-5 py-4 font-light tracking-wide">
-            Son Yazılar
+            {isEnglish ? "Recent Posts" : "Son Yazılar"}
           </div>
           <div className="border border-black/10 border-t-0 divide-y divide-black/10">
             {props.recentPosts.slice(0, 3).map((p) => (
               <Link
                 key={p.slug}
-                href={`/blog/${p.slug}`}
+                href={`${blogPath}/${p.slug}`}
                 className="flex gap-4 p-4 hover:bg-black/[0.02]"
                 prefetch={false}
               >
@@ -160,16 +167,15 @@ export default function BlogSidebar(props: {
           </div>
         </div>
 
-        {/* Tags */}
         <div className="p-6 border-b border-black/10">
           <div className="bg-[#1c2c34] text-white px-5 py-4 font-light tracking-wide">
-            Etiketler
+            {isEnglish ? "Tags" : "Etiketler"}
           </div>
           <div className="border border-black/10 border-t-0 p-5 flex flex-wrap gap-3">
             {tags.map((t) => (
               <Link
                 key={t}
-                href={`/blog?tag=${encodeURIComponent(t)}`}
+                href={`${blogPath}?tag=${encodeURIComponent(t)}`}
                 className="px-4 py-2 text-xs bg-black/[0.04] text-[#1c2c34] hover:bg-black/[0.07] transition"
                 prefetch={false}
               >

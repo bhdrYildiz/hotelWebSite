@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-/* Renk değişkenlerinin tanımlanması */
-:root {
-  /* Playfair Display font değişkeni */
-  --font-playfair: var(--font-playfair), serif;
-}
 /*
 Yeni Renk Paleti:
 #1c2c34 - Koyu gri-mavi (header, footer, başlıklar)
@@ -15,7 +10,7 @@ Yeni Renk Paleti:
 /* Global stiller */
 body {
   /* Playfair Display fontunu kullanıyoruz */
-  font-family: var(--font-playfair);
+  font-family: var(--font-playfair), serif;
   font-weight: 400;
   /* Footer reveal efekti için koyu arka plan */
   @apply text-base leading-relaxed text-gray-700;
@@ -25,13 +20,13 @@ body {
 main {
   position: relative;
   z-index: 10;
-  background-color: #ffffff;
 }
 
 /* Sitede kalın yazı kullanımını tamamen kapat */
 * {
   font-weight: 400;
 }
+
 b,
 strong {
   font-weight: 400;
@@ -134,6 +129,7 @@ strong {
   grid-auto-rows: 240px;
   grid-auto-flow: row dense;
 }
+
 @media (min-width: 768px) {
   .gallery-grid {
     grid-template-areas:

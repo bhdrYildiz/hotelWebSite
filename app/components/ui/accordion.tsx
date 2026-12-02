@@ -60,6 +60,8 @@ export const AccordionItem = ({
     return (
         <div className="border border-[#e6e0da] bg-white overflow-hidden transition-colors duration-300">
             <button
+                type="button"
+                aria-expanded={isOpen}
                 onClick={toggle}
                 className="w-full flex items-center justify-between px-5 py-4 text-[#1c2c34] font-semibold cursor-pointer"
             >

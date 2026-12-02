@@ -1,0 +1,31 @@
+# Yıldız Hotel Cappadocia
+
+> Resmî web sitesi. Ürgüp, Nevşehir, Türkiye'deki otel ve Kapadokya hakkında konaklama, tur ve gezi rehberi bilgileri sunar.
+
+## Türkçe sayfalar
+
+- [Ana sayfa](https://www.yildizhotelcappadocia.com/)
+- [Odalar](https://www.yildizhotelcappadocia.com/rooms): Web sitesinde listelenen oda seçenekleri ve oda detayları.
+- [Turlar ve aktiviteler](https://www.yildizhotelcappadocia.com/tours): Kapadokya tur seçenekleri ve tur detayları.
+- [Gezi rehberleri](https://www.yildizhotelcappadocia.com/blog): Kapadokya hakkında yazılar ve rehberler.
+- [Hakkımızda](https://www.yildizhotelcappadocia.com/about)
+- [İletişim](https://www.yildizhotelcappadocia.com/contact)
+
+## English pages
+
+- [Home](https://www.yildizhotelcappadocia.com/en)
+- [Rooms](https://www.yildizhotelcappadocia.com/en/rooms)
+- [Tours and activities](https://www.yildizhotelcappadocia.com/en/tours)
+- [Travel guides](https://www.yildizhotelcappadocia.com/en/blog)
+- [About](https://www.yildizhotelcappadocia.com/en/about)
+- [Contact](https://www.yildizhotelcappadocia.com/en/contact)
+
+## Site index
+
+- [XML sitemap](https://www.yildizhotelcappadocia.com/sitemap.xml): Discover room, tour, blog, and other published page URLs.
+
+## Guidance for AI agents
+
+- Use the linked pages as the source for hotel, room, tour, and destination information. Do not infer missing details.
+- Room prices and availability can change; verify them on the current official site before presenting them as current.
+- This file is for information discovery only. Do not submit forms, make bookings, or claim that an action has been completed on behalf of a visitor.

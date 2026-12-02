@@ -28,7 +28,13 @@ export const metadata: Metadata = {
             "max-video-preview": -1,
         },
     },
-    alternates: { canonical: "https://www.yildizhotelcappadocia.com/tours" },
+    alternates: {
+        canonical: "https://www.yildizhotelcappadocia.com/tours",
+        languages: {
+            tr: "https://www.yildizhotelcappadocia.com/tours",
+            en: "https://www.yildizhotelcappadocia.com/en/tours",
+        },
+    },
     openGraph: {
         title: "Tur ve Aktiviteler | Yıldız Otel Kapadokya",
         description:

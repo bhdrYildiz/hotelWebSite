@@ -2,55 +2,39 @@ import type { Metadata } from "next";
 import RoomsClient from "./RoomsClient";
 
 export const metadata: Metadata = {
-    title:
-        "Odalar | Yıldız Otel Kapadokya - Ürgüp’te Havuzlu ve Jakuzili Taş Oda Seçenekleri",
+    title: "Ürgüp'te Odalar | Jakuzili ve Özel Havuzlu Seçenekler | Yıldız Hotel",
     description:
-        "Yıldız Otel Kapadokya odalarını keşfedin: taş odalar, jakuzili seçenekler, kahvaltı dahil konaklama. Ürgüp merkezde en iyi fiyat garantisiyle doğrudan rezervasyon.",
+        "Yıldız Hotel Cappadocia'nın Ürgüp'te listelenen yedi oda seçeneğini inceleyin. Jakuzi bulunan odaları, özel havuzu olan oda 105'i ve iki ayrı yataklı oda 106'yı karşılaştırın.",
     keywords: [
-        "kapadokya otel odaları",
-        "ürgüp otel odaları",
-        "taş oda",
-        "jakuzili oda",
-        "balayı odası",
-        "yıldız otel kapadokya odalar",
+        "Ürgüp otel odaları",
+        "Ürgüp jakuzili oda",
+        "Ürgüp özel havuzlu oda",
+        "Kapadokya otel odaları",
+        "Yıldız Hotel Cappadocia",
     ],
-    robots: {
-        index: true,
-        follow: true,
-        nocache: false,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-snippet": -1,
-            "max-image-preview": "large",
-            "max-video-preview": -1,
-        },
-    },
     alternates: {
         canonical: "https://www.yildizhotelcappadocia.com/rooms",
+        languages: {
+            tr: "https://www.yildizhotelcappadocia.com/rooms",
+            en: "https://www.yildizhotelcappadocia.com/en/rooms",
+        },
     },
     openGraph: {
-        title: "Odalar | Yıldız Otel Kapadokya",
+        title: "Ürgüp'te Odalar | Yıldız Hotel Cappadocia",
         description:
-            "Taş odalar, jakuzili oda seçenekleri ve Ürgüp merkez konumuyla Yıldız Otel Kapadokya odalarını inceleyin.",
+            "Ürgüp'te listelenen yedi oda seçeneğini, jakuzi bulunan odaları ve özel havuzlu oda 105'i inceleyin.",
         url: "https://www.yildizhotelcappadocia.com/rooms",
-        siteName: "Yıldız Otel Kapadokya",
+        siteName: "Yıldız Hotel Cappadocia",
         images: [
             {
                 url: "https://www.yildizhotelcappadocia.com/images/otelBahce/resim12.jpeg",
                 width: 1200,
                 height: 630,
-                alt: "Yıldız Otel Kapadokya Odalar",
+                alt: "Yıldız Hotel Cappadocia oda seçenekleri",
             },
         ],
         locale: "tr_TR",
         type: "website",
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Odalar | Yıldız Otel Kapadokya",
-        description: "Ürgüp’te taş odalar ve jakuzili oda seçenekleri.",
-        images: ["https://www.yildizhotelcappadocia.com/images/otelBahce/resim12.jpeg"],
     },
 };
 

@@ -12,6 +12,76 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "kapadokya-2-gunluk-gezi-plani-urgup-cikisli",
+    title: "Kapadokya’da 2 Günlük Gezi Planı: Ürgüp’ten Başlayan Rota",
+    excerpt:
+      "Kapadokya gezinizi iki güne bölün: Ürgüp’ten başlayarak Devrent, Avanos, Zelve, Paşabağları, Göreme ve Uçhisar duraklarını kendi temponuza göre planlayın.",
+    coverImage: "/images/turlar/tur22.jpg",
+    publishedAt: "2026-11-26",
+    author: "Yıldız Otel",
+    categories: ["Gezi Rehberi"],
+    tags: [
+      "Kapadokya",
+      "2 Günlük Gezi Planı",
+      "Ürgüp",
+      "Devrent Vadisi",
+      "Avanos",
+      "Zelve",
+      "Paşabağları",
+      "Göreme",
+      "Uçhisar",
+    ],
+    content: `Kapadokya’da iki gün, bölgenin tamamını görmek için yeterli olmayabilir; ama durakları yakınlıklarına ve ilginize göre seçerseniz dolu dolu bir başlangıç yapabilirsiniz. Bu rota Ürgüp’ten hareketle iki güne yayılmış bir plan öneriyor. Ziyaret sırasını ulaşım şeklinize, hava durumuna ve güncel ziyaret koşullarına göre değiştirebilirsiniz.
+
+## Yola çıkmadan önce
+
+- Ziyaret etmeyi düşündüğünüz müze ve ören yerlerinin güncel açık olduğu saatleri, giriş koşullarını ve varsa bilet bilgisini resmi kaynaklardan kontrol edin.
+- Her durağı aynı güne sığdırmaya çalışmayın. Bir yerde daha uzun kalmak isterseniz sonraki durağı azaltın.
+- Vadilerde yürüyüş planlıyorsanız zemin ve hava koşullarını göz önünde bulundurun; rahat ayakkabı tercih edin.
+- Balon uçuşu gibi hava koşullarına bağlı etkinlikleri kesinleşmiş kabul etmeyin. Planınızda değişiklik payı bırakın.
+
+## 1. gün: Devrent, Avanos, Zelve ve Paşabağları
+
+İlk günü doğal oluşumlar ve Avanos çevresindeki duraklara ayırabilirsiniz. Ürgüp’ten başlayarak **Devrent Vadisi**, **Avanos**, **Zelve Açık Hava Müzesi** ve **Paşabağları** sırasını değerlendirin. Bu durakları tek bir güne eklemek zorunda değilsiniz; ziyaret sürenize göre Zelve ve Paşabağları’ndan birini seçebilir veya Avanos’ta daha uzun mola verebilirsiniz.
+
+### Devrent Vadisi
+
+Devrent, kaya oluşumlarını ve çevredeki manzarayı keşfetmeye ayrılabilecek bir başlangıç durağıdır. Burada geçireceğiniz süreyi fotoğraf molası verip vermemenize göre planlayın; rotanın devamı için sabit bir süre varsaymayın.
+
+### Avanos
+
+Avanos’ta Kızılırmak çevresinde vakit geçirebilir, ilçeyle özdeşleşen çömlekçilik geleneğini tanıyabilirsiniz. Atölye ziyareti veya uygulamalı etkinlik düşünüyorsanız, ziyaret öncesinde işletmelerin açık olup olmadığını ve katılım koşullarını teyit edin.
+
+### Zelve Açık Hava Müzesi ve Paşabağları
+
+Zelve ve Paşabağları’nı aynı günün devamına ekleyebilirsiniz. İkisi de açık alanda vakit ayırmayı gerektirebileceği için günün temposunu ve güncel erişim koşullarını hesaba katın. Vakit daralırsa birini sonraki ziyaretinize bırakmak, her yere aceleyle uğramaktan daha iyi olabilir.
+
+## 2. gün: Göreme, Uçhisar ve Ürgüp
+
+İkinci gün için **Göreme Açık Hava Müzesi**, **Uçhisar** ve ilginize göre **Güvercinlik Vadisi** çevresinden bir program oluşturabilirsiniz. Bu durakların sırasını başlangıç noktanıza ve ulaşımınıza göre belirleyin.
+
+### Göreme Açık Hava Müzesi
+
+Göreme’de kaya içine oyulmuş tarihî yapıları görmek için müzeye zaman ayırın. Ziyaret öncesinde güncel ziyaret saatlerini ve giriş koşullarını kontrol edin; müze ziyaretini günün geri kalanına sıkıştırmamaya çalışın.
+
+### Uçhisar ve Güvercinlik Vadisi
+
+Uçhisar’da çevreyi yüksekten görebileceğiniz noktalara uğrayabilir, yürüyüş yapmak isterseniz Güvercinlik Vadisi’ni planınıza ekleyebilirsiniz. Yürüyüşü tercih edip etmemenize göre aynı gün içindeki diğer durakları azaltın.
+
+Günün sonunda Ürgüp’e dönüşünüzü planlayın. Gün batımını izlemek isterseniz, seçtiğiniz noktanın güncel erişimini ve dönüş yolunuzu önceden kontrol edin.
+
+## Yeraltı şehri görmek isterseniz
+
+Derinkuyu veya Kaymaklı Yeraltı Şehri’ni de görmek istiyorsanız bunlardan birini yukarıdaki programa ek durak olarak sıkıştırmak yerine, listedeki başka bir durağın yerine koymayı değerlendirin. Böylece iki günlük planı gereğinden fazla yoğunlaştırmamış olursunuz. Ziyaret koşulları ve açık olma saatleri değişebileceğinden yola çıkmadan önce resmi bilgileri kontrol edin.
+
+## Rotayı ilginize göre uyarlayın
+
+Bu program sabit saatli tur veya her ziyaretçiye uygun tek rota değildir; iki güne yayılmış bir başlangıç planıdır. Daha fazla tarihî yapı görmek istiyorsanız müze ve ören yeri ziyaretlerine, açık havada vakit geçirmek istiyorsanız yürüyüş duraklarına ağırlık verebilirsiniz. Duraklar hakkında daha ayrıntılı bilgi için [Kapadokya’da gezilecek yerler rehberimize](/blog/kapadokya-gezilecek-yerler) göz atabilirsiniz.
+
+Ulaşım ve durakları tek tek planlamak yerine rehberli bir program düşünüyorsanız [Kapadokya Bölge Turu detaylarını](/tours/red-tour) inceleyebilirsiniz. Ürgüp’te konaklama planınız için [oda seçeneklerimize](/rooms) ve [rezervasyon sayfamıza](/reservation) göz atabilirsiniz.
+`,
+  },
+  {
     slug: "kapadokya-gezilecek-yerler",
     title: "Kapadokya’da Gezilecek Yerler: Vadiler, Müzeler, Yeraltı Şehirleri ve Fotoğraf Noktaları",
     excerpt:
