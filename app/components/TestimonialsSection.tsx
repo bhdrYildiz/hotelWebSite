@@ -6,6 +6,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import { FaStar, FaQuoteLeft } from "react-icons/fa";
 import { motion } from "framer-motion";
+import { enHomeContent } from "../data/enHomeContent";
 
 const testimonials = [
     {
@@ -40,7 +41,7 @@ const testimonials = [
     },
 ];
 
-export default function TestimonialsSection() {
+export default function TestimonialsSection({ locale = "tr" }: { locale?: "tr" | "en" }) {
     return (
         <section className="relative bg-[#fafaf8] py-20 font-cormorant overflow-hidden">
             <div className="max-w-[1000px] mx-auto px-6 lg:px-12">
@@ -60,7 +61,9 @@ export default function TestimonialsSection() {
                     speed={800}
                     className="testimonial-swiper"
                 >
-                    {testimonials.map((testimonial, index) => (
+                    {testimonials.map((testimonial, index) => {
+                        const englishTestimonial = enHomeContent.testimonials[index];
+                        return (
                         <SwiperSlide key={index}>
                             <motion.div
                                 initial={{ opacity: 0, y: 30 }}
@@ -75,13 +78,13 @@ export default function TestimonialsSection() {
                                 </div>
 
                                 
-                                <h3 className="text-3xl md:text-4xl lg:text-5xl font-light text-[#1c2c34] mb-8 tracking-wide uppercase border-b-2 border-[#1c2c34] inline-block pb-2">
-                                    {testimonial.highlight}
-                                </h3>
+                                <p className="text-3xl md:text-4xl lg:text-5xl font-light text-[#1c2c34] mb-8 tracking-wide uppercase border-b-2 border-[#1c2c34] inline-block pb-2">
+                                    {locale === "en" ? englishTestimonial.highlight : testimonial.highlight}
+                                </p>
 
                                 
                                 <p className="text-lg md:text-xl text-gray-700 leading-relaxed mb-8 max-w-[800px] mx-auto">
-                                    {testimonial.text}
+                                    {locale === "en" ? englishTestimonial.text : testimonial.text}
                                 </p>
 
                                 
@@ -94,8 +97,8 @@ export default function TestimonialsSection() {
 
                             </motion.div>
                         </SwiperSlide>
-
-                    ))}
+                        );
+                    })}
                 </Swiper>
 
                 

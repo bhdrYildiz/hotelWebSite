@@ -30,6 +30,10 @@ export const metadata: Metadata = {
 
     alternates: {
         canonical: "https://www.yildizhotelcappadocia.com/reservation",
+        languages: {
+            tr: "https://www.yildizhotelcappadocia.com/reservation",
+            en: "https://www.yildizhotelcappadocia.com/en/reservation",
+        },
     },
 
     openGraph: {

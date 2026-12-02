@@ -8,20 +8,33 @@ import {
 } from 'lucide-react';
 import { Facebook, Instagram } from "lucide-react";
 import { FaTripadvisor, FaWhatsapp } from "react-icons/fa";
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import Link from 'next/link';
 import PageHero from '../components/PageHero';
 import Image from 'next/image';
 
-export default function ContactClient() {
+const englishApiErrors: Record<string, string> = {
+  "Lütfen ad, e-posta ve mesaj alanlarını doldurun.":
+    "Please complete the name, email and message fields.",
+  "Sunucu mail ayarları eksik (ENV).":
+    "The server email settings are incomplete. Please contact us directly by phone or email.",
+  "Mail gönderilemedi. SMTP ayarlarını kontrol edin.":
+    "We couldn't send your message. Please contact us directly by phone or email.",
+};
 
+export default function ContactClient({
+  locale = "tr",
+}: {
+  locale?: "tr" | "en";
+}) {
+  const isEnglish = locale === "en";
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [isSending, setIsSending] = useState(false);
   const [status, setStatus] = useState<null | { type: "ok" | "error"; msg: string }>(null);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const formEl = e.currentTarget;
@@ -34,18 +47,23 @@ export default function ContactClient() {
     const phone = String(form.get("phone") || "").trim();
     const message = String(form.get("message") || "").trim();
 
-    const phoneRegex = /^05[0-9]{9}$/;
+    const validPhone = /^05[0-9]{9}$/.test(phone);
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!name) {
-      setStatus({ type: "error", msg: "Lütfen ad soyad giriniz." });
+      setStatus({
+        type: "error",
+        msg: isEnglish ? "Please enter your full name." : "Lütfen ad soyad giriniz.",
+      });
       return;
     }
 
-    if (!phoneRegex.test(phone)) {
+    if (!validPhone) {
       setStatus({
         type: "error",
-        msg: "Lütfen geçerli bir telefon numarası giriniz (05XXXXXXXXX).",
+        msg: isEnglish
+          ? "Please enter a valid phone number (05XXXXXXXXX)."
+          : "Lütfen geçerli bir telefon numarası giriniz (05XXXXXXXXX).",
       });
       return;
     }
@@ -53,13 +71,20 @@ export default function ContactClient() {
     if (!emailRegex.test(email)) {
       setStatus({
         type: "error",
-        msg: "Lütfen geçerli bir e-posta adresi giriniz.",
+        msg: isEnglish
+          ? "Please enter a valid email address."
+          : "Lütfen geçerli bir e-posta adresi giriniz.",
       });
       return;
     }
 
     if (!message) {
-      setStatus({ type: "error", msg: "Lütfen mesaj alanını doldurunuz." });
+      setStatus({
+        type: "error",
+        msg: isEnglish
+          ? "Please enter a message."
+          : "Lütfen mesaj alanını doldurunuz.",
+      });
       return;
     }
 
@@ -69,6 +94,7 @@ export default function ContactClient() {
       source: "contact",
       name: String(form.get("fullName") || "").trim(),
       email: String(form.get("email") || "").trim(),
+      phone: String(form.get("phone") || "").trim(),
       subject: String(form.get("subject") || "").trim(),
       message: String(form.get("message") || "").trim(),
     };
@@ -83,21 +109,65 @@ export default function ContactClient() {
       const data = await res.json();
 
       if (!res.ok || !data.ok) {
-        setStatus({ type: "error", msg: data.error || "Gönderim başarısız." });
+        const apiError = data.error || "";
+        setStatus({
+          type: "error",
+          msg: isEnglish
+            ? englishApiErrors[apiError] ?? "Unable to send your message. Please try again."
+            : apiError || "Gönderim başarısız.",
+        });
         return;
       }
 
-      setStatus({ type: "ok", msg: "Mesajınız alındı. En kısa sürede dönüş yapacağız." });
+      setStatus({
+        type: "ok",
+        msg: isEnglish
+          ? "Your message has been received. We will get back to you as soon as possible."
+          : "Mesajınız alındı. En kısa sürede dönüş yapacağız.",
+      });
       formEl.reset()
     } catch (err) {
       console.error("FETCH_ERROR:", err);
-      setStatus({ type: "error", msg: "Bağlantı hatası. Lütfen tekrar deneyin." });
+      setStatus({
+        type: "error",
+        msg: isEnglish
+          ? "Connection error. Please try again."
+          : "Bağlantı hatası. Lütfen tekrar deneyin.",
+      });
     } finally {
       setIsSending(false);
     }
   }
 
-  const faqs = [
+  const faqs = isEnglish
+    ? [
+      {
+        question: "How can I request an early check-in or late check-out?",
+        answer:
+          "Requests for early check-in or late check-out are subject to availability. Please contact us before your arrival.",
+      },
+      {
+        question: "What is the cancellation policy?",
+        answer:
+          "Cancellation terms may vary depending on your selected dates and promotion. Please contact us for details.",
+      },
+      {
+        question: "Is there an age limit for making a reservation?",
+        answer:
+          "The primary guest must be at least 18 years old to make a reservation.",
+      },
+      {
+        question: "Can I reserve more than one room at a time?",
+        answer:
+          "Yes, you can reserve more than one room for the same dates. Our reservations team can help with the details.",
+      },
+      {
+        question: "How can I share special requests?",
+        answer:
+          "You can add a note during your reservation or contact us directly with your special requests.",
+      },
+    ]
+    : [
     {
       question: 'Otele erken giriş veya geç çıkış talebini nasıl iletebilirim?',
       answer:
@@ -128,23 +198,23 @@ export default function ContactClient() {
   return (
     <>
       <Header />
-      <main className="bg-[#ffffff] font-cormorant text-[#1c2c34]">
+      <main lang={locale} className="bg-[#ffffff] font-cormorant text-[#1c2c34]">
         <PageHero
-          title="İLETİŞİM"
-          subtitle="- BİZİMLE İLETİŞİME GEÇİN -"
+          title={isEnglish ? "CONTACT" : "İLETİŞİM"}
+          subtitle={isEnglish ? "- GET IN TOUCH WITH US -" : "- BİZİMLE İLETİŞİME GEÇİN -"}
           backgroundImage="/images/banner.jpg"
           breadcrumbs={[
-            { label: 'ANA SAYFA', href: '/' },
-            { label: 'İLETİŞİM' },
+            { label: isEnglish ? "HOME" : "ANA SAYFA", href: isEnglish ? "/en" : "/" },
+            { label: isEnglish ? "CONTACT" : "İLETİŞİM" },
           ]}
         />
 
         <section className="bg-white">
           <div className="max-w-[1400px] mx-auto px-6 py-16">
             <div className="grid lg:grid-cols-2 gap-12 items-start">
-              <div className="w-full h-[620px] border border-black/10">
+              <div className="w-full h-[420px] sm:h-[620px] border border-black/10">
                 <iframe
-                  title="Yıldız Hotel Konumu"
+                  title={isEnglish ? "Yıldız Hotel Location" : "Yıldız Hotel Konumu"}
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3055.67950900664!2d34.91486377633296!3d38.63261497177908!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x152a5cdd1a34f68b%3A0xfba04847217ba7b8!2sY%C4%B1ld%C4%B1z%20Hotel!5e0!3m2!1str!2str!4v1718123456789!5m2!1str!2str"
                   width="100%"
                   height="100%"
@@ -158,12 +228,21 @@ export default function ContactClient() {
               <div className="space-y-8">
                 <div className="space-y-4">
                   <h2 className="text-3xl md:text-3xl tracking-wide leading-relaxed text-[#1c2c34] font-bold">
-                    ONLINE REZERVASYON VEYA BİLGİ ALMAK MI İSTİYORSUNUZ?
+                    {isEnglish
+                      ? "WOULD YOU LIKE TO BOOK ONLINE OR ASK US A QUESTION?"
+                      : "ONLINE REZERVASYON VEYA BİLGİ ALMAK MI İSTİYORSUNUZ?"}
                   </h2>
                   <p className="text-base leading-relaxed tracking-wide text-[#1c2c34]">
-                    Otelimize direkt olarak online rezervasyon yapabilir veya bilgi almak istediğiniz konular hakkında
-                    bizimle iletişime geçebilirsiniz.
+                    {isEnglish
+                      ? "You can make an online reservation directly or contact us if you need more information."
+                      : "Otelimize direkt olarak online rezervasyon yapabilir veya bilgi almak istediğiniz konular hakkında bizimle iletişime geçebilirsiniz."}
                   </p>
+                  <Link
+                    href={isEnglish ? "/en/reservation" : "/reservation"}
+                    className="inline-flex min-h-11 items-center justify-center bg-[#1c2c34] px-5 py-2 text-sm text-white hover:bg-[#ab9a8b] transition-colors"
+                  >
+                    {isEnglish ? "Check Availability" : "Müsaitliği Kontrol Et"}
+                  </Link>
                 </div>
 
                 <div className="space-y-6 text-[#1c2c34]">
@@ -172,7 +251,9 @@ export default function ContactClient() {
                       <MapPin className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-base tracking-wide uppercase text-[#1c2c34] mb-1">Konum</p>
+                      <p className="text-base tracking-wide uppercase text-[#1c2c34] mb-1">
+                        {isEnglish ? "Location" : "Konum"}
+                      </p>
                       <p className="text-sm text-[#1c2c34]">
                         Kavaklıönü Mah., Atatürk Blv. No:61, 50400 Ürgüp/Nevşehir
                       </p>
@@ -182,7 +263,7 @@ export default function ContactClient() {
                         rel="noopener noreferrer"
                         className="text-sm text-[#ab9a8b] font-bold hover:underline inline-block mt-2 hover:text-black transition-colors"
                       >
-                        Yol Tarifi Al
+                        {isEnglish ? "Get Directions" : "Yol Tarifi Al"}
                       </Link>
                     </div>
                   </div>
@@ -192,10 +273,12 @@ export default function ContactClient() {
                       <Phone className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-base tracking-wide uppercase text-[#1c2c34] mb-1">Rezervasyon</p>
-                      <p className="text-sm text-[#1c2c34]">0 (384) 341 46 10</p>
-                      <p className="text-sm text-[#1c2c34]">+90 532 564 52 77</p>
-                      <p className="text-sm text-[#1c2c34]">info@yildizhotelcappadocia.com</p>
+                      <p className="text-base tracking-wide uppercase text-[#1c2c34] mb-1">
+                        {isEnglish ? "Reservations" : "Rezervasyon"}
+                      </p>
+                      <a href="tel:+903843414610" className="block text-sm text-[#1c2c34] hover:underline">0 (384) 341 46 10</a>
+                      <a href="tel:+905325645277" className="block text-sm text-[#1c2c34] hover:underline">+90 532 564 52 77</a>
+                      <a href="mailto:info@yildizhotelcappadocia.com" className="block text-sm text-[#1c2c34] hover:underline">info@yildizhotelcappadocia.com</a>
                     </div>
                   </div>
 
@@ -204,9 +287,13 @@ export default function ContactClient() {
                       <Navigation className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-base tracking-wide uppercase text-[#1c2c34] mb-1">Sosyal</p>
+                      <p className="text-base tracking-wide uppercase text-[#1c2c34] mb-1">
+                        {isEnglish ? "Social" : "Sosyal"}
+                      </p>
                       <p className="text-sm text-[#1c2c34]">
-                        Sosyal medyada bizi takip edin.
+                        {isEnglish
+                          ? "Follow us on social media."
+                          : "Sosyal medyada bizi takip edin."}
                       </p>
                       <div className="flex items-center gap-3 mt-3">
                         <Link
@@ -239,7 +326,7 @@ export default function ContactClient() {
                           <FaTripadvisor className="h-4 w-4" />
                         </Link>
                         <Link
-                          href="https://wa.me/905XXXXXXXXX"
+                          href="https://wa.me/905325645277"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="h-10 w-10 rounded-full border border-black/10 flex items-center justify-center text-[#6b6b6b] transition-colors hover:text-black hover:border-black/30"
@@ -261,7 +348,9 @@ export default function ContactClient() {
           <div className="max-w-[1200px] mx-auto px-6 py-16">
             <div className="text-center text-[#1c2c34] mb-10">
               <p className="text-base tracking-widest uppercase text-[#1c2c34] mb-4">
-                Rezervasyon ile ilgili sıkça sorulan sorular
+                {isEnglish
+                  ? "Frequently Asked Questions About Reservations"
+                  : "Rezervasyon ile ilgili sıkça sorulan sorular"}
               </p>
               <div className="h-px w-full bg-black/10" />
             </div>
@@ -280,6 +369,7 @@ export default function ContactClient() {
                         setOpenIndex(isOpen ? null : index)
                       }
                       aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${index}`}
                     >
                       <span className="text-lg md:text-xl tracking-wide text-[#1c2c34] font-bold">
                         {faq.question}
@@ -290,6 +380,8 @@ export default function ContactClient() {
                       />
                     </button>
                     <div
+                      id={`faq-answer-${index}`}
+                      aria-hidden={!isOpen}
                       className={`grid transition-all duration-500 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                         }`}
                     >
@@ -312,50 +404,65 @@ export default function ContactClient() {
               <div className="space-y-10">
                 <div className="space-y-3">
                   <h2 className="text-4xl md:text-5xl tracking-wide text-[#1c2c34] font-bold">
-                    Bir Sorunuz mu Var?
+                    {isEnglish ? "Have a Question?" : "Bir Sorunuz mu Var?"}
                   </h2>
                   <p className="text-base text-[#1c2c34] tracking-wide">
-                    Formu doldurun, en kısa sürede size dönüş yapalım.
+                    {isEnglish
+                      ? "Fill out the form and we will get back to you as soon as possible."
+                      : "Formu doldurun, en kısa sürede size dönüş yapalım."}
                   </p>
                 </div>
 
                 <form className="space-y-8" onSubmit={handleSubmit}>
                   <label className="block">
-                    <span className="text-sm tracking-wide text-black">Adınız</span>
+                    <span className="text-sm tracking-wide text-black">
+                      {isEnglish ? "Your Name" : "Adınız"}
+                    </span>
                     <input
                       type="text"
                       name="fullName"
                       className="mt-4 w-full bg-transparent border-b border-black/40 focus:border-black outline-none py-2 text-base text-black placeholder:text-[#ab9a8b]"
-                      placeholder="Ad Soyad"
+                      placeholder={isEnglish ? "Full Name" : "Ad Soyad"}
                       required
                     />
                   </label>
 
                   <label className="block">
-                    <span className="text-sm tracking-wide text-black">E-posta</span>
+                    <span className="text-sm tracking-wide text-black">
+                      {isEnglish ? "Email" : "E-posta"}
+                    </span>
                     <input
                       type="email"
                       name="email"
-                      placeholder="E-posta (ornek@mail.com)"
+                      placeholder={isEnglish ? "Email (example@mail.com)" : "E-posta (ornek@mail.com)"}
                       pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                      title="Geçerli bir e-posta adresi giriniz"
+                      title={isEnglish ? "Please enter a valid email address" : "Geçerli bir e-posta adresi giriniz"}
                       className="mt-4 w-full bg-transparent border-b border-black/40 focus:border-black outline-none py-2 text-base text-black placeholder:text-[#ab9a8b]"
                       required
                     />
                   </label>
 
                   <label className="block">
-                    <span className="text-sm tracking-wide text-black">Telefon</span>
+                    <span className="text-sm tracking-wide text-black">
+                      {isEnglish ? "Phone" : "Telefon"}
+                    </span>
                     <input
                       type="tel"
                       name="phone"
-                      placeholder="Telefon (05XXXXXXXXX)"
+                      placeholder={isEnglish ? "Phone (05XXXXXXXXX)" : "Telefon (05XXXXXXXXX)"}
                       inputMode="numeric"
                       maxLength={11}
                       pattern="^05[0-9]{9}$"
-                      title="Telefon numarası 05 ile başlamalı ve 11 haneli olmalıdır"
+                      title={
+                        isEnglish
+                          ? "The phone number must start with 05 and contain 11 digits"
+                          : "Telefon numarası 05 ile başlamalı ve 11 haneli olmalıdır"
+                      }
                       onInput={(e) => {
-                        e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "");
+                        e.currentTarget.value = e.currentTarget.value.replace(
+                          /[^0-9]/g,
+                          ""
+                        );
                       }}
                       className="mt-4 w-full bg-transparent border-b border-black/40 focus:border-black outline-none py-2 text-base text-black placeholder:text-[#ab9a8b]"
                       required
@@ -363,24 +470,36 @@ export default function ContactClient() {
                   </label>
 
                   <label className="block">
-                    <span className="text-sm tracking-wide text-black">Konu</span>
+                    <span className="text-sm tracking-wide text-black">
+                      {isEnglish ? "Subject" : "Konu"}
+                    </span>
                     <input
                       type="text"
                       name="subject"
                       className="mt-4 w-full bg-transparent border-b border-black/40 focus:border-black outline-none py-2 text-base text-black placeholder:text-[#ab9a8b]"
-                      placeholder="Rezervasyon / Bilgi"
+                      placeholder={isEnglish ? "Reservation / Enquiry" : "Rezervasyon / Bilgi"}
                       required
                     />
                   </label>
 
                   <label className="block">
-                    <span className="text-sm tracking-wide text-black">Mesajınız</span>
+                    <span className="text-sm tracking-wide text-black">
+                      {isEnglish ? "Your Message" : "Mesajınız"}
+                    </span>
                     <textarea
                       name="message"
                       rows={4}
-                      placeholder="Mesajiniz (En az 10 karakter)"
+                      placeholder={
+                        isEnglish
+                          ? "Your message (at least 10 characters)"
+                          : "Mesajiniz (En az 10 karakter)"
+                      }
                       minLength={10}
-                      title="Mesaj en az 10 karakter olmalıdır"
+                      title={
+                        isEnglish
+                          ? "Your message must be at least 10 characters"
+                          : "Mesaj en az 10 karakter olmalıdır"
+                      }
                       className="mt-4 w-full bg-transparent border-b border-black/40 focus:border-black outline-none py-2 text-base text-black placeholder:text-[#ab9a8b] resize-none"
                       required
                     />
@@ -392,12 +511,20 @@ export default function ContactClient() {
                     className={`inline-flex items-center gap-2 border border-black/40 px-8 py-3 text-sm tracking-widest text-[#1c2c34] transition-all duration-300 hover:border-black hover:bg-[#1c2c34] hover:text-white hover:-translate-y-0.5 hover:shadow-lg
                                         ${isSending ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                   >
-                    {isSending ? "GÖNDERİLİYOR..." : "GÖNDER"}
+                    {isSending
+                      ? isEnglish
+                        ? "SENDING..."
+                        : "GÖNDERİLİYOR..."
+                      : isEnglish
+                        ? "SEND"
+                        : "GÖNDER"}
                   </button>
                   {status && (
                     <div
                       className={`text-sm tracking-wide ${status.type === "ok" ? "text-green-700" : "text-red-700"
                         }`}
+                      role={status.type === "ok" ? "status" : "alert"}
+                      aria-live="polite"
                     >
                       {status.msg}
                     </div>
@@ -405,10 +532,10 @@ export default function ContactClient() {
                 </form>
               </div>
 
-              <div className="relative w-full h-[620px] mt-32 overflow-hidden border border-black/10 bg-white">
+              <div className="relative w-full h-[420px] md:h-[620px] mt-8 md:mt-32 overflow-hidden border border-black/10 bg-white">
                 <Image
                   src="/images/otelBahce/resim12.jpeg"
-                  alt="İletişim"
+                  alt={isEnglish ? "Contact" : "İletişim"}
                   fill
                   sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 300px"
                   className="object-cover"
@@ -422,10 +549,12 @@ export default function ContactClient() {
           <div className="max-w-[1400px] mx-auto px-6 py-20">
             <div className="space-y-6 text-[#1c2c34] text-center">
               <h2 className="text-4xl md:text-6xl tracking-wide">
-                Sosyal Medya&apos;da Takip Edin
+                {isEnglish ? "Follow Us on Social Media" : "Sosyal Medya'da Takip Edin"}
               </h2>
               <p className="text-base text-[#1c2c34]/80">
-                Güncel görseller ve son haberlerimiz sosyal medya hesaplarımızda:
+                {isEnglish
+                  ? "Find our latest photos and updates on social media:"
+                  : "Güncel görseller ve son haberlerimiz sosyal medya hesaplarımızda:"}
               </p>
               <div className="flex items-center justify-center gap-6 text-sm tracking-widest uppercase">
                 <Link
@@ -477,14 +606,14 @@ export default function ContactClient() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 border border-black/40 px-8 py-3 text-sm tracking-widest text-[#1c2c34] transition-all duration-300 hover:border-black hover:bg-[#1c2c34] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  INSTAGRAM&apos;DA TAKİP ET
+                  {isEnglish ? "FOLLOW US ON INSTAGRAM" : "INSTAGRAM'DA TAKİP ET"}
                 </Link>
               </div>
             </div>
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer locale={locale} />
     </>
 
   );

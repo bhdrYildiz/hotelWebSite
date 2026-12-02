@@ -11,13 +11,17 @@ declare global {
     }
 }
 
-export default function ReselivaWidget() {
+export default function ReselivaWidget({
+    locale = "tr",
+}: {
+    locale?: "tr" | "en";
+}) {
     const mountRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         window.ReselivaCustomWidget = {
             hotelUrl: "yildizhotel",
-            lang: "tr",
+            lang: locale,
         };
 
         if (!mountRef.current) return;
@@ -29,7 +33,7 @@ export default function ReselivaWidget() {
         s.async = true;
 
         mountRef.current.appendChild(s);
-    }, []);
+    }, [locale]);
 
     return (
         <div

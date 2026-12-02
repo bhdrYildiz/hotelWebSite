@@ -3,8 +3,9 @@
 import { motion } from 'framer-motion';
 import { FaParking, FaWifi, FaUtensils, FaMapMarkedAlt } from 'react-icons/fa';
 import styles from '../lib/FacilitiesSection.module.css';
+import { enHomeContent } from "../data/enHomeContent";
 
-const FacilitiesSection = () => {
+const FacilitiesSection = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
     const facilities = [
         {
             icon: <FaParking size={48} />,
@@ -43,7 +44,7 @@ const FacilitiesSection = () => {
                         Yıldız Otel
                     </p>
                     <h2 className="text-4xl md:text-5xl lg:text-6xl font-light text-[#1c2c34] mb-4">
-                        Otel İmkanları
+                        {locale === "en" ? enHomeContent.facilities.heading : "Otel İmkanları"}
                     </h2>
                 </motion.div>
 
@@ -55,7 +56,9 @@ const FacilitiesSection = () => {
                     viewport={{ once: true }}
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12"
                 >
-                    {facilities.map((facility, index) => (
+                    {facilities.map((facility, index) => {
+                        const englishFacility = enHomeContent.facilities.items[index];
+                        return (
                         <motion.div
                             key={index}
                             initial={{ opacity: 0, y: 30 }}
@@ -73,15 +76,16 @@ const FacilitiesSection = () => {
 
                             {/* Title */}
                             <h3 className="text-2xl font-light text-[#1c2c34] mb-4">
-                                {facility.title}
+                                {locale === "en" ? englishFacility.title : facility.title}
                             </h3>
 
                             {/* Description */}
                             <p className="text-base text-gray-600 leading-relaxed">
-                                {facility.description}
+                                {locale === "en" ? englishFacility.description : facility.description}
                             </p>
                         </motion.div>
-                    ))}
+                        );
+                    })}
                 </motion.div>
             </div>
 

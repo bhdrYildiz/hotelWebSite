@@ -15,6 +15,13 @@ export const metadata: Metadata = {
         "yıldız otel kapadokya",
         "yıldız otel ürgüp",
     ],
+    alternates: {
+        canonical: "https://www.yildizhotelcappadocia.com/contact",
+        languages: {
+            tr: "https://www.yildizhotelcappadocia.com/contact",
+            en: "https://www.yildizhotelcappadocia.com/en/contact",
+        },
+    },
 
     robots: {
         index: true,
@@ -27,10 +34,6 @@ export const metadata: Metadata = {
             "max-image-preview": "large",
             "max-video-preview": -1,
         },
-    },
-
-    alternates: {
-        canonical: "https://www.yildizhotelcappadocia.com/contact",
     },
 
     openGraph: {

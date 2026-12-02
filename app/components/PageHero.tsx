@@ -30,6 +30,7 @@ export default function PageHero({
         alt={title}
         fill
         priority
+        data-critical-image
         className="object-cover object-center"
         sizes="100vw"
       />
@@ -61,7 +62,11 @@ export default function PageHero({
               );
 
             return (
-              <span key={`${item.label}-${idx}`} className="inline-flex gap-2">
+              <span
+                key={`${item.label}-${idx}`}
+                className="inline-flex gap-2"
+                aria-current={isLast ? "page" : undefined}
+              >
                 {content}
                 {!isLast ? <span aria-hidden="true">•</span> : null}
               </span>

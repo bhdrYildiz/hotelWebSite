@@ -24,6 +24,7 @@ import {
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { addDays as dfAddDays, startOfDay } from 'date-fns';
+import { enHomeContent } from '@/app/data/enHomeContent';
 
 const perks = [
     {
@@ -48,7 +49,9 @@ const perks = [
     },
 ];
 
-const RoomsPage = () => {
+const RoomsPage = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
+    const isEnglish = locale === "en";
+    const englishPage = enHomeContent.rooms.listingPage;
     const today = startOfDay(new Date());
 
     const [checkInDate, setCheckInDate] = useState<Date>(today);
@@ -68,36 +71,39 @@ const RoomsPage = () => {
             <Header />
             <main className="font-cormorant bg-[#ffffff]">
                 <PageHero
-                    title="ODALAR"
-                    subtitle="- KONFORU VE ZARAFETI KESFEDIN -"
+                    title={isEnglish ? englishPage.heroTitle : "ODALAR"}
+                    subtitle={isEnglish ? englishPage.heroSubtitle : "- KONFORU VE ZARAFETI KESFEDIN -"}
                     backgroundImage="/images/otelBahce/resim12.jpeg"
                     breadcrumbs={[
-                        { label: 'ANA SAYFA', href: '/' },
-                        { label: 'ODALAR' },
+                        { label: isEnglish ? englishPage.home : 'ANA SAYFA', href: isEnglish ? "/en" : "/" },
+                        { label: isEnglish ? englishPage.heroTitle : 'ODALAR' },
                     ]}
                 />
 
                 <Reveal className="max-w-[1200px] mx-auto px-6 py-20 text-center">
                     <h2 className="text-2xl md:text-4xl font-bold text-[#1c2c34] tracking-wide uppercase">
-                        Neden Web Sitemizden Rezervasyon?
+                        {isEnglish ? englishPage.whyBookHeading : "Neden Web Sitemizden Rezervasyon?"}
                     </h2>
                     <p className="mt-4 text-sm md:text-base text-[#1c2c34] font-semibold max-w-[760px] mx-auto leading-relaxed">
-                        Doğrudan rezervasyon yapan misafirlerimiz icin özel avantajlar sunuyoruz. <br />
-                        Ayrıcalıklardan siz de faydalanın.
+                        {isEnglish ? englishPage.whyBookDescription : <>Doğrudan rezervasyon yapan misafirlerimiz icin özel avantajlar sunuyoruz. <br />
+                        Ayrıcalıklardan siz de faydalanın.</>}
                     </p>
 
                     <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-                        {perks.map((perk) => {
+                        {perks.map((perk, index) => {
                             const Icon = perk.icon;
+                            const englishPerk = englishPage.perks[index];
                             return (
                                 <Reveal key={perk.title} className="group flex flex-col items-center text-center">
                                     <div className="relative overflow-hidden flex items-center justify-center w-[120px] h-[120px] rounded-full border border-[#d7d2cc] bg-white transition-colors duration-700 ease-out group-hover:border-[#a79b8f]">
                                         <div className="absolute inset-0 bg-[#a79b8f] scale-0 group-hover:scale-100 transition-transform duration-700 ease-out origin-center"></div>
                                         <Icon className="relative z-10 h-7 w-7 text-[#1c2c34] transition-colors duration-700 ease-out group-hover:text-white" />
                                     </div>
-                                    <h3 className="mt-6 text-lg font-semibold text-[#1c2c34]">{perk.title}</h3>
+                                    <h3 className="mt-6 text-lg font-semibold text-[#1c2c34]">
+                                        {isEnglish ? englishPerk.title : perk.title}
+                                    </h3>
                                     <p className="mt-2 text-sm text-[#1c2c34] font-semibold leading-relaxed">
-                                        {perk.description}
+                                        {isEnglish ? englishPerk.description : perk.description}
                                     </p>
                                 </Reveal>
                             );
@@ -111,7 +117,9 @@ const RoomsPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1.2fr_0.7fr_0.7fr_1fr] divide-y md:divide-y-0 md:divide-x divide-white/20">
                             {/* CHECK - IN */}
                             <div className="p-6 text-left">
-                                <p className="text-xs tracking-[0.2em] text-white/70">CHECK - IN</p>
+                                <p className="text-xs tracking-[0.2em] text-white/70">
+                                    {isEnglish ? englishPage.checkIn : "CHECK - IN"}
+                                </p>
                                 <div className="mt-2 flex items-center justify-between gap-4">
                                     <DatePicker
                                         ref={(r) => {
@@ -141,7 +149,9 @@ const RoomsPage = () => {
 
                             {/* CHECK - OUT */}
                             <div className="p-6 text-left">
-                                <p className="text-xs tracking-[0.2em] text-white/70">CHECK - OUT</p>
+                                <p className="text-xs tracking-[0.2em] text-white/70">
+                                    {isEnglish ? englishPage.checkOut : "CHECK - OUT"}
+                                </p>
                                 <div className="mt-2 flex items-center justify-between gap-4">
                                     <DatePicker
                                         ref={(r) => {
@@ -168,7 +178,9 @@ const RoomsPage = () => {
 
                             {/* ADULTS */}
                             <div className="p-6 text-left">
-                                <p className="text-xs tracking-[0.2em] text-white/70">YETİŞKİN</p>
+                                <p className="text-xs tracking-[0.2em] text-white/70">
+                                    {isEnglish ? englishPage.adults : "YETİŞKİN"}
+                                </p>
                                 <div className="mt-2 flex items-center justify-between gap-3">
                                     <span className="text-2xl">{adults}</span>
                                     <div className="flex items-center gap-2">
@@ -176,7 +188,7 @@ const RoomsPage = () => {
                                             type="button"
                                             onClick={() => setAdults((v) => clamp(v - 1, 1, 6))}
                                             className="h-9 w-9 rounded-full border border-white/20 grid place-items-center hover:bg-white/10 transition-colors"
-                                            aria-label="Yetişkin azalt"
+                                            aria-label={isEnglish ? englishPage.decreaseAdults : "Yetişkin azalt"}
                                         >
                                             <ChevronDown className="h-4 w-4 text-white/70" />
                                         </button>
@@ -184,7 +196,7 @@ const RoomsPage = () => {
                                             type="button"
                                             onClick={() => setAdults((v) => clamp(v + 1, 1, 6))}
                                             className="h-9 w-9 rounded-full border border-white/20 grid place-items-center hover:bg-white/10 transition-colors"
-                                            aria-label="Yetişkin artır"
+                                            aria-label={isEnglish ? englishPage.increaseAdults : "Yetişkin artır"}
                                         >
                                             <ChevronUp className="h-4 w-4 text-white/70" />
                                         </button>
@@ -194,7 +206,9 @@ const RoomsPage = () => {
 
                             {/* CHILDREN */}
                             <div className="p-6 text-left">
-                                <p className="text-xs tracking-[0.2em] text-white/70">ÇOCUK</p>
+                                <p className="text-xs tracking-[0.2em] text-white/70">
+                                    {isEnglish ? englishPage.children : "ÇOCUK"}
+                                </p>
                                 <div className="mt-2 flex items-center justify-between gap-3">
                                     <span className="text-2xl">{children}</span>
                                     <div className="flex items-center gap-2">
@@ -202,7 +216,7 @@ const RoomsPage = () => {
                                             type="button"
                                             onClick={() => setChildren((v) => clamp(v - 1, 0, 6))}
                                             className="h-9 w-9 rounded-full border border-white/20 grid place-items-center hover:bg-white/10 transition-colors"
-                                            aria-label="Çocuk azalt"
+                                            aria-label={isEnglish ? englishPage.decreaseChildren : "Çocuk azalt"}
                                         >
                                             <ChevronDown className="h-4 w-4 text-white/70" />
                                         </button>
@@ -210,7 +224,7 @@ const RoomsPage = () => {
                                             type="button"
                                             onClick={() => setChildren((v) => clamp(v + 1, 0, 6))}
                                             className="h-9 w-9 rounded-full border border-white/20 grid place-items-center hover:bg-white/10 transition-colors"
-                                            aria-label="Çocuk artır"
+                                            aria-label={isEnglish ? englishPage.increaseChildren : "Çocuk artır"}
                                         >
                                             <ChevronUp className="h-4 w-4 text-white/70" />
                                         </button>
@@ -221,11 +235,11 @@ const RoomsPage = () => {
                             {/* BUTTON */}
                             <div className="p-6 flex items-center justify-start md:justify-center">
                                 <Link
-                                    href="/reservation"
+                                    href={isEnglish ? "/en/reservation" : "/reservation"}
                                     prefetch={false}
                                     className="w-full cursor-pointer md:w-auto border border-white px-6 py-3 text-xs tracking-[0.2em] text-white hover:bg-white hover:text-[#1c2c34] transition-colors"
                                 >
-                                    REZERVASYON
+                                    {isEnglish ? englishPage.reservation : "REZERVASYON"}
                                 </Link>
                             </div>
                         </div>
@@ -237,6 +251,12 @@ const RoomsPage = () => {
                     {rooms.map((room, index) => {
                         const isReversed = index % 2 === 1;
                         const bgColor = index % 2 === 0 ? 'bg-gray-150' : 'bg-white';
+                        const englishRoom = isEnglish
+                            ? enHomeContent.rooms.detailsByRoom[room.id as keyof typeof enHomeContent.rooms.detailsByRoom]
+                            : undefined;
+                        const roomName = englishRoom?.name ?? room.name;
+                        const roomDescription = englishRoom?.description ?? room.description;
+                        const roomFeatures = englishRoom?.features ?? room.features;
 
                         return (
                             <Reveal key={room.id} className={`${bgColor} py-16`}>
@@ -253,21 +273,25 @@ const RoomsPage = () => {
                                             <div className="flex items-center justify-center lg:justify-start gap-4">
                                                 <span className="hidden sm:block w-12 h-[3px] bg-black flex-shrink-0"></span>
                                                 <h2 className="text-4xl md:text-5xl text-[#1c2c34] font-bold uppercase tracking-tight leading-tight">
-                                                    {room.name}
+                                                    {roomName}
                                                 </h2>
                                             </div>
 
                                             <p className="text-base text-[#1c2c34] font-semibold leading-relaxed ml-0 lg:ml-16 max-w-xl">
-                                                {room.description}
+                                                {roomDescription}
                                             </p>
 
-                                            <Link href={`/rooms/${room.id}`} prefetch={false} className="w-full flex justify-center lg:justify-start">
-                                                <button className="group relative overflow-hidden px-8 py-4 ml-0 lg:ml-16 cursor-pointer bg-[#1f2d34] text-white text-sm font-semibold tracking-wide uppercase transition-transform duration-700 ease-out hover:shadow-lg hover:shadow-black/10 group-hover:scale-105">
+                                            <Link
+                                                href={isEnglish ? `/en/rooms/${room.id}` : `/rooms/${room.id}`}
+                                                prefetch={false}
+                                                className="w-full flex justify-center lg:justify-start"
+                                            >
+                                                <span className="group relative inline-block overflow-hidden px-8 py-4 ml-0 lg:ml-16 cursor-pointer bg-[#1f2d34] text-white text-sm font-semibold tracking-wide uppercase text-center transition-transform duration-700 ease-out hover:shadow-lg hover:shadow-black/10 group-hover:scale-105">
                                                     <span className="absolute inset-0 bg-[#ab9a8b] scale-0 group-hover:scale-100 transition-transform duration-700 ease-out origin-center"></span>
                                                     <span className="relative z-10 transition-colors duration-700 ease-out group-hover:text-[#1c2c34]">
-                                                        Odayı Keşfet
+                                                        {isEnglish ? englishPage.discoverRoom : "Odayı Keşfet"}
                                                     </span>
-                                                </button>
+                                                </span>
                                             </Link>
                                         </Reveal>
                                         <Reveal className="w-full lg:w-[55%] relative" preset="fadeInRight" inherit>
@@ -283,7 +307,9 @@ const RoomsPage = () => {
                                                         >
                                                             <Image
                                                                 src={image}
-                                                                alt={`${room.name} - ${imageIndex + 1}`}
+                                                                alt={isEnglish
+                                                                    ? enHomeContent.rooms.imageAlt(roomName, imageIndex)
+                                                                    : `${room.name} - ${imageIndex + 1}`}
                                                                 fill
                                                                 sizes="(max-width: 768px) 100vw, (max-width: 1400px) 90vw, 1400px"
                                                                 className="object-cover"
@@ -299,7 +325,7 @@ const RoomsPage = () => {
                                                     if (container) container.scrollBy({ left: -400, behavior: 'smooth' });
                                                 }}
                                                 className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 flex items-center justify-center hover:bg-white transition-all shadow-lg z-10"
-                                                aria-label="Previous"
+                                                aria-label={isEnglish ? englishPage.previousImage : "Previous"}
                                             >
                                                 <ChevronLeft size={20} />
                                             </button>
@@ -309,7 +335,7 @@ const RoomsPage = () => {
                                                     if (container) container.scrollBy({ left: 400, behavior: 'smooth' });
                                                 }}
                                                 className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 flex items-center justify-center hover:bg-white transition-all shadow-lg z-10"
-                                                aria-label="Next"
+                                                aria-label={isEnglish ? englishPage.nextImage : "Next"}
                                             >
                                                 <ChevronRight size={20} />
                                             </button>
@@ -327,7 +353,7 @@ const RoomsPage = () => {
                                                     {iconMap[feature]?.()}
                                                 </div>
                                                 <p className="text-xs sm:text-sm lg:text-base font-semibold uppercase tracking-wide">
-                                                    {feature}
+                                                    {roomFeatures[i]}
                                                 </p>
                                             </Reveal>
                                         ))}
@@ -338,7 +364,7 @@ const RoomsPage = () => {
                     })}
                 </section>
             </main>
-            <Footer />
+            <Footer locale={locale} />
         </>
     );
 };

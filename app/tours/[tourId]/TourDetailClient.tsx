@@ -13,8 +13,17 @@ import PageHero from "@/app/components/PageHero";
 import Link from 'next/link';
 import Image from "next/image";
 import { tours } from "@/app/data/tours";
+import { enHomeContent } from "@/app/data/enHomeContent";
 
-export default function TourDetailClient({ tourId }: { tourId: string }) {
+export default function TourDetailClient({
+    tourId,
+    locale = "tr",
+}: {
+    tourId: string;
+    locale?: "tr" | "en";
+}) {
+    const isEnglish = locale === "en";
+    const detailText = enHomeContent.tours.detailPage;
     const [isSending, setIsSending] = useState(false);
     const [status, setStatus] = useState<null | { type: "ok" | "error"; msg: string }>(null);
     const otherTours = tours.filter(t => t.id !== tourId).slice(0, 3);
@@ -97,14 +106,19 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!name) {
-            setStatus({ type: "error", msg: "Lütfen ad soyad giriniz." });
+            setStatus({
+                type: "error",
+                msg: isEnglish ? detailText.nameRequired : "Lütfen ad soyad giriniz.",
+            });
             return;
         }
 
         if (!phoneRegex.test(phone)) {
             setStatus({
                 type: "error",
-                msg: "Lütfen geçerli bir telefon numarası giriniz (05XXXXXXXXX).",
+                msg: isEnglish
+                    ? detailText.phoneInvalid
+                    : "Lütfen geçerli bir telefon numarası giriniz (05XXXXXXXXX).",
             });
             return;
         }
@@ -112,13 +126,18 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
         if (!emailRegex.test(email)) {
             setStatus({
                 type: "error",
-                msg: "Lütfen geçerli bir e-posta adresi giriniz.",
+                msg: isEnglish
+                    ? detailText.emailInvalid
+                    : "Lütfen geçerli bir e-posta adresi giriniz.",
             });
             return;
         }
 
         if (!message) {
-            setStatus({ type: "error", msg: "Lütfen mesaj alanını doldurunuz." });
+            setStatus({
+                type: "error",
+                msg: isEnglish ? detailText.messageRequired : "Lütfen mesaj alanını doldurunuz.",
+            });
             return;
         }
 
@@ -145,37 +164,94 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
             const data = await res.json();
 
             if (!res.ok || !data.ok) {
-                setStatus({ type: "error", msg: data.error || "Gönderim başarısız." });
+                const apiError = data.error || (
+                    isEnglish ? detailText.requestError : "Gönderim başarısız."
+                );
+                const translatedApiErrors: Record<string, string> = {
+                    "Lütfen ad, e-posta ve mesaj alanlarını doldurun.":
+                        detailText.serverValidationError,
+                    "Sunucu mail ayarları eksik (ENV).":
+                        detailText.serverConfigurationError,
+                    "Mail gönderilemedi. SMTP ayarlarını kontrol edin.":
+                        detailText.serverSendError,
+                };
+                setStatus({
+                    type: "error",
+                    msg: isEnglish ? translatedApiErrors[apiError] ?? apiError : apiError,
+                });
                 return;
             }
 
-            setStatus({ type: "ok", msg: "Talebiniz alındı. En kısa sürede size dönüş yapacağız." });
+            setStatus({
+                type: "ok",
+                msg: isEnglish
+                    ? detailText.requestSuccess
+                    : "Talebiniz alındı. En kısa sürede size dönüş yapacağız.",
+            });
             formEl.reset();
         } catch (err) {
             console.error("FETCH_ERROR:", err);
-            setStatus({ type: "error", msg: "Bağlantı hatası. Lütfen tekrar deneyin." });
+            setStatus({
+                type: "error",
+                msg: isEnglish
+                    ? detailText.connectionError
+                    : "Bağlantı hatası. Lütfen tekrar deneyin.",
+            });
         } finally {
             setIsSending(false);
         }
     }
 
     if (!tour) {
-        return <div className="text-center py-20 text-lg">Tour not found.</div>;
+        return (
+            <div className="text-center py-20 text-lg">
+                {isEnglish ? "Tour not found." : "Tur bulunamadı."}
+            </div>
+        );
     }
+
+    const englishTour =
+        enHomeContent.tours.listingPage.tours[
+            tourId as keyof typeof enHomeContent.tours.listingPage.tours
+        ];
+    const pageTitle = isEnglish
+        ? enHomeContent.tours.titles[
+              tourId as keyof typeof enHomeContent.tours.titles
+          ]
+        : tour.title;
+    const pageDescription = isEnglish ? englishTour.description : tour.description;
+    const additionalProgram =
+        detailText.additionalProgramByTour[
+            tourId as keyof typeof detailText.additionalProgramByTour
+        ] ?? [];
+    const program = isEnglish
+        ? [...englishTour.program, ...additionalProgram]
+        : tour.program;
+    const included = isEnglish
+        ? detailText.includedByTour[
+              tourId as keyof typeof detailText.includedByTour
+          ]
+        : tour.included;
+    const excluded = isEnglish
+        ? detailText.excludedByTour[
+              tourId as keyof typeof detailText.excludedByTour
+          ]
+        : tour.excluded;
 
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "TouristTrip",
-        "name": tour.title,
-        "description": tour.description,
-        "url": `https://www.yildizhotelcappadocia.com/tours/${tour.id}`,
+        "name": pageTitle,
+        "description": pageDescription,
+        "url": `https://www.yildizhotelcappadocia.com${isEnglish ? "/en" : ""}/tours/${tour.id}`,
+        "inLanguage": isEnglish ? "en" : "tr",
         "image": `https://www.yildizhotelcappadocia.com${tour.gallery?.[0] ?? tour.image}`,
         "offers": {
             "@type": "Offer",
             "price": tour.price.replace(/[^0-9.]/g, ""),
             "priceCurrency": "EUR",
             "availability": "https://schema.org/InStock",
-            "url": `https://www.yildizhotelcappadocia.com/tours/${tour.id}`,
+            "url": `https://www.yildizhotelcappadocia.com${isEnglish ? "/en" : ""}/tours/${tour.id}`,
         },
         "provider": {
             "@type": "LocalBusiness",
@@ -191,8 +267,10 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                 "addressCountry": "TR"
             }
         },
-        "touristType": ["Aile", "Çift", "Arkadaş Grubu"],
-        "itinerary": tour.program.map((step, i) => ({
+        "touristType": isEnglish
+            ? ["Families", "Couples", "Groups of friends"]
+            : ["Aile", "Çift", "Arkadaş Grubu"],
+        "itinerary": program.map((step, i) => ({
             "@type": "TouristAttraction",
             "name": step.title,
             "description": step.description,
@@ -209,32 +287,32 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
             <Header />
             <main className="bg-[#f7f4f1] font-cormorant">
                 <PageHero
-                    title={tour.title}
-                    subtitle="- TUR DETAYLARINI İNCELEYİN -"
+                    title={pageTitle}
+                    subtitle={isEnglish ? detailText.heroSubtitle : "- TUR DETAYLARINI İNCELEYİN -"}
                     backgroundImage={tour.gallery?.[0] ?? tour.image}
                     breadcrumbs={[
-                        { label: 'ANA SAYFA', href: '/' },
-                        { label: 'TUR VE AKTİVİTELER', href: '/tours' },
-                        { label: tour.title },
+                        { label: isEnglish ? detailText.home : 'ANA SAYFA', href: isEnglish ? "/en" : '/' },
+                        { label: isEnglish ? detailText.tourList : 'TUR VE AKTİVİTELER', href: isEnglish ? "/en/tours" : '/tours' },
+                        { label: pageTitle },
                     ]}
                 />
                 <section className="max-w-[1400px] mx-auto px-6 py-16 grid lg:grid-cols-3 gap-10">
                     <div className="lg:col-span-2 space-y-10">
                         <div className="bg-white shadow-sm border border-[#e6e0da] p-8">
                             <h2 className="text-3xl font-bold text-[#1c2c34] text-center md:text-left">
-                                Tur Detaylari
+                                {isEnglish ? detailText.detailsHeading : "Tur Detaylari"}
                             </h2>
                             <p className="text-gray-900 mt-4 leading-relaxed tracking-wide text-center md:text-left">
-                                {tour.description}
+                                {pageDescription}
                             </p>
                         </div>
 
                         <div className="bg-white shadow-sm border border-[#e6e0da] p-8">
                             <h3 className="text-3xl font-semibold text-[#1c2c34] mb-4 text-center md:text-left">
-                                Tur Programi
+                                {isEnglish ? detailText.itineraryHeading : "Tur Programi"}
                             </h3>
                             <Accordion type="single" defaultIndex={0}>
-                                {tour.program.map((item, i) => (
+                                {program.map((item, i) => (
                                     <AccordionItem key={item.title} title={item.title} index={i}>
                                         <p className="text-base text-[#1c2c34] leading-relaxed tracking-wide">{item.description}</p>
                                     </AccordionItem>
@@ -245,68 +323,106 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
 
                         <div className="grid md:grid-cols-2 gap-6">
                             <div className="bg-white shadow-sm border border-[#e6e0da] p-6">
-                                <h4 className="text-xl font-semibold text-[#1c2c34] mb-2">Dahiller</h4>
+                                <h4 className="text-xl font-semibold text-[#1c2c34] mb-2">
+                                    {isEnglish ? detailText.includedHeading : "Dahiller"}
+                                </h4>
                                 <ul className="list-disc list-inside text-gray-800 space-y-1">
-                                    {tour.included.map((inc, i) => <li key={i}>{inc}</li>)}
+                                    {included.map((inc, i) => <li key={i}>{inc}</li>)}
                                 </ul>
                             </div>
                             <div className="bg-white shadow-sm border border-[#e6e0da] p-6">
-                                <h4 className="text-xl font-semibold text-[#1c2c34] mb-2">Haricler</h4>
+                                <h4 className="text-xl font-semibold text-[#1c2c34] mb-2">
+                                    {isEnglish ? detailText.excludedHeading : "Haricler"}
+                                </h4>
                                 <ul className="list-disc list-inside text-gray-800 space-y-1">
-                                    {tour.excluded.map((exc, i) => <li key={i}>{exc}</li>)}
+                                    {excluded.map((exc, i) => <li key={i}>{exc}</li>)}
                                 </ul>
                             </div>
                         </div>
 
                         <div className="bg-white shadow-sm border border-[#e6e0da] p-8">
-                            <h3 className="text-2xl font-semibold text-[#1c2c34] mb-4">Fotograf Galerisi</h3>
+                            <h3 className="text-2xl font-semibold text-[#1c2c34] mb-4">
+                                {isEnglish ? detailText.galleryHeading : "Fotograf Galerisi"}
+                            </h3>
                             <PhotoGallery images={tour.gallery} />
                         </div>
                     </div>
 
                     <div className="space-y-6 sticky top-24 self-start">
                         <div id="info-form" className="bg-white p-6 shadow-sm border border-[#e6e0da]">
-                            <h4 className="text-xl font-bold text-[#1c2c34] mb-2">Tur Hakkinda Bilgi Al</h4>
+                            <h4 className="text-xl font-bold text-[#1c2c34] mb-2">
+                                {isEnglish ? detailText.inquiryHeading : "Tur Hakkinda Bilgi Al"}
+                            </h4>
                             <p className="text-sm text-gray-600 mb-4">
-                                Size en kisa surede geri donelim.
+                                {isEnglish
+                                    ? detailText.inquiryDescription
+                                    : "Size en kisa surede geri donelim."}
                             </p>
                             <form className="space-y-3" onSubmit={handleInfoSubmit}>
+                                <label htmlFor="tour-inquiry-name" className="sr-only">
+                                    {isEnglish ? "Full name" : "Ad Soyad"}
+                                </label>
                                 <input
+                                    id="tour-inquiry-name"
                                     type="text"
                                     name="fullName"
-                                    placeholder="Ad Soyad"
+                                    placeholder={isEnglish ? detailText.fullNamePlaceholder : "Ad Soyad"}
                                     className="w-full p-3 border border-[#e6e0da] rounded focus:ring-2 focus:ring-[#ab9a8b] outline-none"
                                     required
                                 />
+                                <label htmlFor="tour-inquiry-phone" className="sr-only">
+                                    {isEnglish ? "Phone number" : "Telefon"}
+                                </label>
                                 <input
+                                    id="tour-inquiry-phone"
                                     type="tel"
                                     name="phone"
-                                    placeholder="Telefon (05XXXXXXXXX)"
+                                    placeholder={isEnglish
+                                        ? detailText.phonePlaceholder
+                                        : "Telefon (05XXXXXXXXX)"}
                                     inputMode="numeric"
                                     maxLength={11}
                                     pattern="^05[0-9]{9}$"
-                                    title="Telefon numarası 05 ile başlamalı ve 11 haneli olmalıdır"
+                                    title={isEnglish
+                                        ? detailText.phoneTitle
+                                        : "Telefon numarası 05 ile başlamalı ve 11 haneli olmalıdır"}
                                     onInput={(e) => {
                                         e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "");
                                     }}
                                     className="w-full p-3 border border-[#e6e0da] rounded focus:ring-2 focus:ring-[#ab9a8b] outline-none"
                                     required
                                 />
+                                <label htmlFor="tour-inquiry-email" className="sr-only">
+                                    {isEnglish ? "Email address" : "E-posta"}
+                                </label>
                                 <input
+                                    id="tour-inquiry-email"
                                     type="email"
                                     name="email"
-                                    placeholder="E-posta (ornek@mail.com)"
+                                    placeholder={isEnglish
+                                        ? detailText.emailPlaceholder
+                                        : "E-posta (ornek@mail.com)"}
                                     pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                                    title="Geçerli bir e-posta adresi giriniz"
+                                    title={isEnglish
+                                        ? detailText.emailTitle
+                                        : "Geçerli bir e-posta adresi giriniz"}
                                     className="w-full p-3 border border-[#e6e0da] rounded focus:ring-2 focus:ring-[#ab9a8b] outline-none"
                                     required
                                 />
+                                <label htmlFor="tour-inquiry-message" className="sr-only">
+                                    {isEnglish ? "Message" : "Mesaj"}
+                                </label>
                                 <textarea
+                                    id="tour-inquiry-message"
                                     name="message"
                                     rows={4}
-                                    placeholder="Mesajiniz (En az 10 karakter)"
+                                    placeholder={isEnglish
+                                        ? detailText.messagePlaceholder
+                                        : "Mesajiniz (En az 10 karakter)"}
                                     minLength={10}
-                                    title="Mesaj en az 10 karakter olmalıdır"
+                                    title={isEnglish
+                                        ? detailText.messageTitle
+                                        : "Mesaj en az 10 karakter olmalıdır"}
                                     className="w-full p-3 border border-[#e6e0da] rounded focus:ring-2 focus:ring-[#ab9a8b] outline-none"
                                     required
                                 />
@@ -317,7 +433,9 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                                     ${isSending ? "opacity-60 cursor-not-allowed bg-[#ab9a8b]" : "cursor-pointer bg-[#ab9a8b] hover:bg-[#1c2c34]"}
                                     text-white`}
                                 >
-                                    {isSending ? "GÖNDERİLİYOR..." : "Bilgi Al"}
+                                    {isSending
+                                        ? (isEnglish ? detailText.sending : "GÖNDERİLİYOR...")
+                                        : (isEnglish ? detailText.submitInquiry : "Bilgi Al")}
                                 </button>
                                 {status && (
                                     <p className={`text-sm ${status.type === "ok" ? "text-green-700" : "text-red-700"}`}>
@@ -329,17 +447,23 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                         <div className="space-y-3 text-gray-900 text-sm bg-white p-6 shadow-sm border border-[#e6e0da]">
                             <div className="flex items-center gap-2">
                                 <BadgeCheck size={16} className="text-[#1c2c34] font-bold" />
-                                <span>Ücretsiz İptal</span>
+                                <span>
+                                    {isEnglish ? detailText.freeCancellation : "Ücretsiz İptal"}
+                                </span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <MapPin size={16} className="text-[#1c2c34] font-bold" />
-                                <span>Otelden alma hizmeti dahildir</span>
+                                <span>
+                                    {isEnglish ? detailText.hotelPickup : "Otelden alma hizmeti dahildir"}
+                                </span>
                             </div>
 
                             <div className="mt-4 border-t border-gray-200 pt-4 space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Phone size={16} className="text-[#1c2c34] font-semibold" />
-                                    <a href="tel:+905551112233" className="hover:underline">+90 530 389 7163</a>
+                                    <a href="tel:+905325645277" className="hover:underline">
+                                        +90 532 564 52 77
+                                    </a>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Mail size={16} className="text-[#1c2c34] font-semibold" />
@@ -353,27 +477,29 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                     <div className="max-w-[1400px] mx-auto px-6">
 
                         <p className="text-sm tracking-widest text-[#ab9a8b] uppercase mb-2">
-                            Diğer Aktiviteler
+                            {isEnglish ? detailText.otherToursEyebrow : "Diğer Aktiviteler"}
                         </p>
                         <h3 className="text-2xl md:text-3xl text-[#1c2c34] mb-10">
-                            Bunlara da göz atabilirsiniz
+                            {isEnglish ? detailText.otherToursHeading : "Bunlara da göz atabilirsiniz"}
                         </h3>
 
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                             {otherTours.map((item) => (
                                 <Link
                                     key={item.id}
-                                    href={`/tours/${item.id}`}
+                                    href={isEnglish ? `/en/tours/${item.id}` : `/tours/${item.id}`}
                                     className="group bg-white border border-[#e6e0da] overflow-hidden hover:shadow-md transition-all duration-300"
                                 >
                                     <div className="relative w-full h-56 overflow-hidden">
                                         <span className="absolute top-3 left-3 z-10 bg-[#ab9a8b] text-white text-xs px-2 py-1">
-                                            Popüler
+                                            {isEnglish ? detailText.popular : "Popüler"}
                                         </span>
 
                                         <Image
                                             src={item.image}
-                                            alt={item.title}
+                                            alt={isEnglish
+                                                ? enHomeContent.tours.titles[item.id as keyof typeof enHomeContent.tours.titles]
+                                                : item.title}
                                             fill
                                             className="object-cover group-hover:scale-105 transition duration-500"
                                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -382,11 +508,15 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                                     </div>
                                     <div className="p-5 space-y-3">
                                         <h4 className="text-lg font-semibold text-[#1c2c34] group-hover:text-[#ab9a8b] transition">
-                                            {item.title}
+                                            {isEnglish
+                                                ? enHomeContent.tours.titles[item.id as keyof typeof enHomeContent.tours.titles]
+                                                : item.title}
                                         </h4>
 
                                         <p className="text-sm text-gray-600 line-clamp-2">
-                                            {item.description}
+                                            {isEnglish
+                                                ? enHomeContent.tours.listingPage.tours[item.id as keyof typeof enHomeContent.tours.listingPage.tours].description
+                                                : item.description}
                                         </p>
 
                                         <div className="flex items-center justify-between pt-3">
@@ -395,7 +525,7 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                                             </span>
 
                                             <span className="text-xs uppercase tracking-widest text-[#1c2c34] group-hover:text-[#ab9a8b]">
-                                                İncele →
+                                                {isEnglish ? detailText.inspectTour : "İncele"} →
                                             </span>
                                         </div>
                                     </div>
@@ -409,10 +539,10 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                 <section className="bg-white border-t border-[#e6e0da] py-16">
                     <div className="max-w-[1400px] mx-auto px-6">
                         <p className="text-sm tracking-widest text-[#ab9a8b] uppercase mb-2">
-                            Faydalı Bilgiler
+                            {isEnglish ? detailText.relatedBlogEyebrow : "Faydalı Bilgiler"}
                         </p>
                         <h3 className="text-2xl md:text-3xl text-[#1c2c34] mb-8">
-                            İlgili Blog Yazıları
+                            {isEnglish ? detailText.relatedBlogHeading : "İlgili Blog Yazıları"}
                         </h3>
                         <div className="grid md:grid-cols-2 gap-6">
                             {(tourBlogMap[tourId] ?? []).map((post) => (
@@ -422,13 +552,17 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                                     className="group p-6 border border-[#e6e0da] bg-[#f7f4f1] hover:border-[#ab9a8b] transition-colors duration-300"
                                 >
                                     <h4 className="text-lg text-[#1c2c34] leading-snug group-hover:text-[#ab9a8b] transition-colors duration-300">
-                                        {post.title}
+                                        {isEnglish
+                                            ? enHomeContent.blog.posts[post.slug as keyof typeof enHomeContent.blog.posts].title
+                                            : post.title}
                                     </h4>
                                     <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-                                        {post.excerpt}
+                                        {isEnglish
+                                            ? enHomeContent.blog.posts[post.slug as keyof typeof enHomeContent.blog.posts].excerpt
+                                            : post.excerpt}
                                     </p>
                                     <span className="mt-4 inline-flex items-center gap-2 text-xs tracking-widest uppercase text-[#ab9a8b]">
-                                        Devamını Oku →
+                                        {isEnglish ? detailText.readMore : "Devamını Oku"} →
                                     </span>
                                 </Link>
                             ))}
@@ -436,7 +570,7 @@ export default function TourDetailClient({ tourId }: { tourId: string }) {
                     </div>
                 </section>
             )}
-            <Footer />
+            <Footer locale={locale} />
         </>
     );
 };

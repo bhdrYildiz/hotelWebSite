@@ -5,18 +5,16 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PageHero from '../components/PageHero';
 import Image from 'next/image';
+import { enHomeContent } from '@/app/data/enHomeContent';
 
 const galleryImages = [
-    { src: '/images/otelBahce/resim10.jpeg', area: 'leftTall' },
+    { src: '/images/otelBahce/yenigorsel.jpeg', area: 'leftTall' },
     { src: '/images/otelBahce/resim1.jpg', area: 'midTop1' },
-    { src: '/images/otelBahce/resim9.jpeg', area: 'midTop2' },
     { src: '/images/otelBahce/resim2.jpg', area: 'rightTall' },
     { src: '/images/otelBahce/resim3.jpg', area: 'midWide' },
     { src: '/images/otelBahce/resim8.jpeg', area: 'bottomWide' },
     { src: '/images/otelBahce/resim7.jpeg', area: 'bottomRight1' },
     { src: '/images/otelBahce/resim4.jpg', area: 'bottomRight2' },
-
-    { src: '/images/otelBahce/resim5.jpeg', span: 'md:col-span-2' },
     { src: '/images/otelBahce/resim11.jpeg' },
     { src: '/images/otelBahce/resim12.jpeg' },
     { src: '/images/otelBahce/resim13.jpeg', span: 'md:col-span-2' },
@@ -24,13 +22,18 @@ const galleryImages = [
     { src: '/images/otelBahce/foto1.jpeg' },
     { src: '/images/otelBahce/foto2.jpeg' },
     { src: '/images/otelBahce/foto3.jpeg' },
-    { src: '/images/otelBahce/foto4.jpeg', span: 'md:col-span-2' },
+    { src: '/images/otelBahce/yenigorsel5.jpg', span: 'md:col-span-2' },
     { src: '/images/otelBahce/foto5.jpeg', span: 'md:col-span-2' },
     { src: '/images/otelBahce/foto6.jpeg' },
     { src: '/images/otelBahce/foto7.jpeg' },
+    { src: '/images/otelBahce/yenigorsel2.jpg', span: 'md:col-span-2' },
+    { src: '/images/otelBahce/yenigorsel3.jpg' },
+    { src: '/images/otelBahce/yenigorsel4.jpg', span: 'md:col-span-2' },
 ];
 
-export default function Gallery() {
+export default function Gallery({ locale = "tr" }: { locale?: "tr" | "en" }) {
+    const isEnglish = locale === "en";
+    const englishText = enHomeContent.gallery;
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
     const selectedImage =
@@ -54,12 +57,14 @@ export default function Gallery() {
             <Header />
             <main className="min-h-screen bg-light">
                 <PageHero
-                    title="GALERİ"
-                    subtitle="- YILDIZ OTEL&apos;İ RESİMLERLE KEŞFEDİN -"
+                    title={isEnglish ? englishText.title : "GALERİ"}
+                    subtitle={isEnglish
+                        ? englishText.subtitle
+                        : "- YILDIZ OTEL&apos;İ RESİMLERLE KEŞFEDİN -"}
                     backgroundImage="/images/otelBahce/resim10.jpeg"
                     breadcrumbs={[
-                        { label: 'ANA SAYFA', href: '/' },
-                        { label: 'GALERİ' },
+                        { label: isEnglish ? englishText.home : 'ANA SAYFA', href: isEnglish ? "/en" : '/' },
+                        { label: isEnglish ? englishText.title : 'GALERİ' },
                     ]}
                 />
 
@@ -70,8 +75,8 @@ export default function Gallery() {
                                 key={index}
                                 className={`group cursor-pointer relative overflow-hidden ${image.span ?? ''} ${image.area ? 'md:[grid-area:var(--ga)]' : ''}`}
                                 style={
-                                    image.area && typeof window !== 'undefined' && window.innerWidth >= 768
-                                        ? ({ gridArea: image.area } as React.CSSProperties)
+                                    image.area
+                                        ? ({ '--ga': image.area } as React.CSSProperties)
                                         : undefined
                                 }
                                 onClick={() => {
@@ -82,7 +87,9 @@ export default function Gallery() {
                             >
                                 <Image
                                     src={image.src}
-                                    alt={`Gallery ${index + 1}`}
+                                    alt={isEnglish
+                                        ? englishText.imageAlt(index)
+                                        : `Gallery ${index + 1}`}
                                     fill
                                     sizes="(max-width: 768px) 100vw, 1200px"
                                     className="object-cover transition-transform duration-500 group-hover:scale-110"
@@ -117,7 +124,7 @@ export default function Gallery() {
                                 <button
                                     className="gallery-lightbox__close"
                                     onClick={() => setSelectedIndex(null)}
-                                    aria-label="Kapat"
+                                    aria-label={isEnglish ? englishText.close : "Kapat"}
                                 >
                                     ×
                                 </button>
@@ -127,7 +134,7 @@ export default function Gallery() {
                                 <button
                                     className="gallery-lightbox__nav"
                                     onClick={handlePrev}
-                                    aria-label="Önceki"
+                                    aria-label={isEnglish ? englishText.previousImage : "Önceki"}
                                 >
                                     <svg
                                         viewBox="0 0 24 24"
@@ -148,7 +155,9 @@ export default function Gallery() {
                                 <div className="relative h-full w-full">
                                     <Image
                                         src={selectedImage}
-                                        alt={`Gallery ${selectedIndex + 1}`}
+                                        alt={isEnglish
+                                            ? englishText.imageAlt(selectedIndex)
+                                            : `Gallery ${selectedIndex + 1}`}
                                         fill
                                         sizes="(max-width: 768px) 100vw, 1200px"
                                         className="object-cover shadow-2xl"
@@ -159,7 +168,7 @@ export default function Gallery() {
                                 <button
                                     className="gallery-lightbox__nav"
                                     onClick={handleNext}
-                                    aria-label="Sonraki"
+                                    aria-label={isEnglish ? englishText.nextImage : "Sonraki"}
                                 >
                                     <svg
                                         viewBox="0 0 24 24"
@@ -181,7 +190,7 @@ export default function Gallery() {
                     </div>
                 )}
             </main>
-            <Footer />
+            <Footer locale={locale} />
         </>
     );
 }

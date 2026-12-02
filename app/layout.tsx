@@ -1,9 +1,10 @@
 import "./global.css";
 import type { Metadata } from "next";
 import { Playfair_Display } from "next/font/google";
-import WhatsappButton from "./components/WhatsappButton";
 import ScrollToTop from "./components/ScrollToTop";
-import Script from "next/script";
+import PageTransitionLoader from "./components/PageTransitionLoader";
+import CookieConsent from "./components/CookieConsent";
+import WelcomeModal from "./components/WelcomeModal";
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
@@ -55,32 +56,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="tr" className={`${playfairDisplay.variable} overflow-x-hidden`}>
+    <html lang="tr" className={`${playfairDisplay.variable} overflow-x-hidden lg:overflow-x-clip`}>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
       </head>
-      <body className="min-h-screen overflow-x-hidden">
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-SFGQLN589J"
-          strategy="afterInteractive"
-        />
-        <Script
-          id="google-analytics"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-SFGQLN589J');
-            `,
-          }}
-        />
+      <body className="min-h-screen overflow-x-hidden lg:overflow-x-clip">
         {children}
-        <WhatsappButton />
+        <PageTransitionLoader />
+        <WelcomeModal />
+        <CookieConsent />
         <ScrollToTop />
       </body>
     </html>

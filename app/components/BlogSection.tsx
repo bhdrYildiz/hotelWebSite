@@ -7,6 +7,7 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import { getAllBlogPosts } from "@/app/data/blogPosts";
+import { enHomeContent } from "../data/enHomeContent";
 
 function formatDateBadge(iso: string) {
   const d = new Date(iso);
@@ -18,7 +19,7 @@ function formatDateBadge(iso: string) {
   return { day, monthYear: `${month} / ${year}` };
 }
 
-export default function BlogSection() {
+export default function BlogSection({ locale = "tr" }: { locale?: "tr" | "en" }) {
   const posts = getAllBlogPosts().slice(0, 6);
 
   return (
@@ -28,22 +29,24 @@ export default function BlogSection() {
           <div className="flex items-center justify-center gap-6 mb-4">
             <span className="h-px w-14 bg-[#ab9a8b]/70" />
             <p className="text-sm md:text-base uppercase tracking-[0.35em] text-[#ab9a8b] font-bold">
-              BLOG YAZILARI
+              {locale === "en" ? enHomeContent.blog.eyebrow : "BLOG YAZILARI"}
             </p>
             <span className="h-px w-14 bg-[#ab9a8b]/70" />
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-light text-[#1c2c34] tracking-wide mb-4">
-            KAPADOKYA REHBERİ
+            {locale === "en" ? enHomeContent.blog.heading : "KAPADOKYA REHBERİ"}
           </h2>
           <p className="text-[#1c2c34] leading-relaxed text-base font-semibold tracking-wide max-w-3xl mx-auto mb-12">
-            Ürgüp ve Kapadokya için kısa, pratik gezi notları ve öneriler.
+            {locale === "en"
+              ? enHomeContent.blog.description
+              : "Ürgüp ve Kapadokya için kısa, pratik gezi notları ve öneriler."}
           </p>
         </div>
 
         <div className="relative group">
           <button
             type="button"
-            aria-label="Önceki"
+            aria-label={locale === "en" ? enHomeContent.blog.previous : "Önceki"}
             className="blog-swiper-prev hidden lg:flex items-center justify-center absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 z-10 h-14 w-14 rounded-full border border-black/10 bg-white/80 backdrop-blur transition
             opacity-0 pointer-events-none cursor-pointer group-hover:opacity-100 group-hover:pointer-events-auto"
           >
@@ -51,7 +54,7 @@ export default function BlogSection() {
           </button>
           <button
             type="button"
-            aria-label="Sonraki"
+            aria-label={locale === "en" ? enHomeContent.blog.next : "Sonraki"}
             className="blog-swiper-next hidden lg:flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 z-10 h-14 w-14 rounded-full border border-black/10 bg-white/80 backdrop-blur transition
             opacity-0 pointer-events-none cursor-pointer group-hover:opacity-100 group-hover:pointer-events-auto"
           >
@@ -74,15 +77,24 @@ export default function BlogSection() {
           >
             {posts.map((post) => {
               const badge = formatDateBadge(post.publishedAt);
+              const englishPost = enHomeContent.blog.posts[
+                post.slug as keyof typeof enHomeContent.blog.posts
+              ];
+              const title = locale === "en" ? englishPost?.title ?? post.title : post.title;
+              const excerpt = locale === "en" ? englishPost?.excerpt ?? post.excerpt : post.excerpt;
               return (
                 <SwiperSlide key={post.slug}>
                   <article className="group">
-                    <Link href={`/blog/${post.slug}`} className="block" prefetch={false}>
+                    <Link
+                      href={locale === "en" ? `/en/blog/${post.slug}` : `/blog/${post.slug}`}
+                      className="block"
+                      prefetch={false}
+                    >
                       <div className="relative overflow-hidden">
                         <div className="relative h-[320px] md:h-[420px] overflow-hidden shadow-lg">
                           <Image
                             src={post.coverImage}
-                            alt={post.title}
+                            alt={title}
                             fill
                             sizes="(max-width: 768px) 100vw, 520px"
                             className="object-cover transition-transform duration-700 group-hover:scale-110"
@@ -101,10 +113,10 @@ export default function BlogSection() {
 
                       <div className="pt-7">
                         <h3 className="text-2xl md:text-3xl font-light text-[#1c2c34] leading-snug mb-3">
-                          {post.title}
+                          {title}
                         </h3>
                         <p className="text-[#1c2c34] leading-relaxed text-base font-semibold tracking-light line-clamp-3">
-                          {post.excerpt}
+                          {excerpt}
                         </p>
                       </div>
                     </Link>
@@ -117,11 +129,11 @@ export default function BlogSection() {
 
         <div className="flex justify-center mt-12">
           <Link
-            href="/blog"
+            href={locale === "en" ? "/en/blog" : "/blog"}
             className="inline-flex items-center justify-center bg-[#1c2c34] hover:bg-[#ab9a8b] text-white px-10 py-3 text-sm font-bold tracking-wider transition-colors duration-300"
             prefetch={false}
           >
-            TÜM YAZILARI GÖR
+            {locale === "en" ? enHomeContent.blog.allPosts : "TÜM YAZILARI GÖR"}
           </Link>
         </div>
       </div>

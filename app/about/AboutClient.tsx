@@ -14,18 +14,87 @@ import Link from 'next/link';
 import { fadeInLeft, fadeInRight, fadeUp, stagger } from '../lib/animations';
 import PageHero from '../components/PageHero';
 
-export default function AboutClient() {
+export default function AboutClient({ locale = "tr" }: { locale?: "tr" | "en" }) {
+  const isEnglish = locale === "en";
+  const localHighlights = isEnglish
+    ? [
+      {
+        title: "Local Restaurants",
+        text: "You can experience local flavours at the restaurants in the town centre.",
+      },
+      {
+        title: "Location",
+        text: "You can walk from Ürgüp bus terminal to our hotel in 5 minutes.",
+      },
+      {
+        title: "Attractions and Archaeological Sites",
+        text: "Attractions and archaeological sites in Cappadocia can be reached by car in 10–15 minutes.",
+      },
+    ]
+    : [
+      {
+        title: 'Yerel Restoranlar',
+        text: 'Çarşı merkezinde yer alan restoranlarımızda yerel lezzetleri deneyimleyebilirsiniz.',
+      },
+      {
+        title: 'Konum',
+        text: 'Ürgüp otogarından yürüyerek 5 dakikada otelimize ulaşabilirsiniz.',
+      },
+      {
+        title: 'Gezi ve Örenyerleri',
+        text: 'Kapadokya\'da yer alan gezi ve örenyerlerine araba ile 10 - 15 dakikada ulaşabilirsiniz.',
+      },
+    ];
+  const assurances = isEnglish
+    ? [
+      {
+        title: "SAFE ACCOMMODATION",
+        text: "We carefully follow cleaning and hygiene standards to help ensure our guests' safety.",
+        icon: <ShieldCheck className="h-6 w-6" />,
+      },
+      {
+        title: "24-HOUR CANCELLATION RIGHT",
+        text: "If your plans change, we offer the convenience of cancellation within 24 hours under applicable conditions.",
+        icon: <KeyRound className="h-6 w-6" />,
+      },
+      {
+        title: "FULLY EQUIPPED ROOMS",
+        text: "Our rooms are equipped with all the details needed for your comfort.",
+        icon: <BedDouble className="h-6 w-6" />,
+      },
+    ]
+    : [
+      {
+        title: 'GÜVENLİ KONAKLAMA',
+        text:
+          'Misafirlerimizin güvenliği için temizlik ve hijyen standartlarını titizlikle uygularız.',
+        icon: <ShieldCheck className="h-6 w-6" />,
+      },
+      {
+        title: '24 SAAT İPTAL HAKKI',
+        text:
+          'Planlarınız değişirse, uygun koşullarda 24 saat içinde iptal kolaylığı sunuyoruz.',
+        icon: <KeyRound className="h-6 w-6" />,
+      },
+      {
+        title: 'TAM ODA DONANIMI',
+        text:
+          'Odalarımız konforunuz için gerekli tüm detaylarla donatılmıştır.',
+        icon: <BedDouble className="h-6 w-6" />,
+      },
+    ];
+
   return (
     <>
       <Header />
       <main className="flex flex-col font-cormorant bg-[#ffffff]">
         <PageHero
-          title="HAKKIMIZDA"
-          subtitle="- YILDIZ OTEL&apos;İ KEŞFEDİN -"
+          title={isEnglish ? "ABOUT US" : "HAKKIMIZDA"}
+          subtitle={isEnglish ? "- DISCOVER YILDIZ HOTEL -" : "- YILDIZ OTEL'İ KEŞFEDİN -"}
           backgroundImage="/images/otelBahce/resim3.jpg"
           breadcrumbs={[
-            { label: 'ANA SAYFA', href: '/' },
-            { label: 'HAKKIMIZDA' },
+            { label: isEnglish ? "HOME" : 'ANA SAYFA', href: isEnglish ? "/en" : "/" },
+            { label: isEnglish ? "ABOUT US" : 'HAKKIMIZDA' },
           ]}
         />
         <section className="bg-white">
@@ -45,8 +114,9 @@ export default function AboutClient() {
               >
                 <Image
                   src="/images/otelBahce/resim11.jpeg"
-                  alt="Yıldız Otel - Lobi"
+                  alt={isEnglish ? "Yıldız Hotel - Lobby" : "Yıldız Otel - Lobi"}
                   fill
+                  data-critical-image
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 520px"
                   className="object-cover"
                 />
@@ -65,7 +135,7 @@ export default function AboutClient() {
               >
                 <Image
                   src="/images/otelBahce/resim12.jpeg"
-                  alt="Yıldız Otel - Detay"
+                  alt={isEnglish ? "Yıldız Hotel - Detail" : "Yıldız Otel - Detay"}
                   fill
                   sizes="(max-width: 768px) 60vw, 260px"
                   className="object-cover max-w-[280px] mx-auto md:mx-0"
@@ -85,16 +155,20 @@ export default function AboutClient() {
                   YILDIZ OTEL
                 </motion.p>
                 <motion.h2 variants={fadeUp} className="text-4xl md:text-5xl tracking-wide">
-                  Tarihçemiz
+                  {isEnglish ? "Our History" : "Tarihçemiz"}
                 </motion.h2>
                 <motion.p variants={fadeUp} className="text-base leading-relaxed text-[#1c2c34] font-semibold tracking-wide">
-                  Kapadokya&apos;nın kalbi Ürgüp&apos;te yer alan otelimiz, 1989 yılında hizmet vermeye başladı. Bir aile işletmesi olarak, 35 yılı aşkın süredir hizmet veren otelimizde
-                  misafirlerimize hijyenli ve konforlu bir konaklama hizmeti sunuyoruz.
-                  İlk açıldığı günden beri yerli ve yabancı misafirlerine kapılarını hiç kapatmayan otelimizde 2025 senesinde kapsamlı bir restorasyon gerçekleştirildi.
+                  {isEnglish
+                    ? "Located in Ürgüp, the heart of Cappadocia, our hotel began welcoming guests in 1989. As a family-run business, we have been offering our guests clean and comfortable accommodation for more than 35 years. The hotel, which has welcomed local and international guests continuously since it first opened, underwent an extensive renovation in 2025."
+                    : <>Kapadokya&apos;nın kalbi Ürgüp&apos;te yer alan otelimiz, 1989 yılında hizmet vermeye başladı. Bir aile işletmesi olarak, 35 yılı aşkın süredir hizmet veren otelimizde
+                      misafirlerimize hijyenli ve konforlu bir konaklama hizmeti sunuyoruz.
+                      İlk açıldığı günden beri yerli ve yabancı misafirlerine kapılarını hiç kapatmayan otelimizde 2025 senesinde kapsamlı bir restorasyon gerçekleştirildi.</>}
                 </motion.p>
                 <motion.p variants={fadeUp} className="text-base leading-relaxed text-[#1c2c34] font-semibold tracking-wide">
-                  Bugün Yıldız Otel Ürgüp, sıcak misafirperverliği ve konforlu hizmet anlayışıyla
-                  misafirlerine özel bir konaklama deneyimi yaşatmaya devam ediyor.
+                  {isEnglish
+                    ? "Today, Yıldız Hotel Ürgüp continues to offer guests a special stay with warm hospitality and a commitment to comfort."
+                    : <>Bugün Yıldız Otel Ürgüp, sıcak misafirperverliği ve konforlu hizmet anlayışıyla
+                      misafirlerine özel bir konaklama deneyimi yaşatmaya devam ediyor.</>}
                 </motion.p>
               </motion.div>
             </motion.div>
@@ -104,7 +178,7 @@ export default function AboutClient() {
         <section className="bg-white">
           <div className="max-w-[1280px] mx-auto px-6 py-24 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-24 mt-12 items-start">
             <motion.div
-              className="lg:sticky lg:top-28 space-y-8 text-[#1c2c34]"
+              className="space-y-8 text-[#1c2c34]"
               variants={stagger}
               initial="hidden"
               whileInView="visible"
@@ -114,28 +188,17 @@ export default function AboutClient() {
                 YILDIZ OTEL
               </motion.p>
               <motion.h2 variants={fadeUp} className="text-4xl md:text-5xl tracking-wide">
-                Yerel İmkanlar
+                {isEnglish ? "Local Amenities" : "Yerel İmkanlar"}
               </motion.h2>
               <motion.p variants={fadeUp} className="text-base leading-relaxed text-[#1c2c34] font-semibold tracking-wide">
-                Otelimiz Ürgüp ilçe merkezinde yer almaktadır. Ürgüp otogarına 300 metre mesafede bulunmaktadır. Çarşı merkezine 500 metre mesafede bulunmaktadır.
-                Kapadokya&apos;da yer alan gezi ve örenyerlerine araba ile 10 - 15 dakikada ulaşabilirsiniz.
+                {isEnglish
+                  ? "Our hotel is located in Ürgüp town centre, 300 metres from Ürgüp bus terminal and 500 metres from the town centre. Attractions and archaeological sites in Cappadocia can be reached by car in 10–15 minutes."
+                  : <>Otelimiz Ürgüp ilçe merkezinde yer almaktadır. Ürgüp otogarına 300 metre mesafede bulunmaktadır. Çarşı merkezine 500 metre mesafede bulunmaktadır.
+                    Kapadokya&apos;da yer alan gezi ve örenyerlerine araba ile 10 - 15 dakikada ulaşabilirsiniz.</>}
               </motion.p>
 
               <motion.div variants={fadeUp} className="space-y-5 pt-4">
-                {[
-                  {
-                    title: 'Yerel Restoranlar',
-                    text: 'Çarşı merkezinde yer alan restoranlarımızda yerel lezzetleri deneyimleyebilirsiniz.',
-                  },
-                  {
-                    title: 'Konum',
-                    text: 'Ürgüp otogarından yürüyerek 5 dakikada otelimize ulaşabilirsiniz.',
-                  },
-                  {
-                    title: 'Gezi ve Örenyerleri',
-                    text: 'Kapadokya\'da yer alan gezi ve örenyerlerine araba ile 10 - 15 dakikada ulaşabilirsiniz.',
-                  },
-                ].map((item) => (
+                {localHighlights.map((item) => (
                   <div key={item.title} className="flex gap-4">
                     <div className="h-10 w-10 rounded-full border border-black/10 flex items-center justify-center text-[#ab9a8b]">
                       ★
@@ -151,8 +214,6 @@ export default function AboutClient() {
 
             <div className="space-y-8">
               {[
-                '/images/otelBahce/resim9.jpeg',
-                '/images/otelBahce/resim14.jpeg',
                 '/images/otelBahce/resim15.jpeg',
               ].map((src, index) => (
                 <motion.div
@@ -165,7 +226,7 @@ export default function AboutClient() {
                 >
                   <Image
                     src={src}
-                    alt={`Yerel imkanlar ${index + 1}`}
+                    alt={isEnglish ? `Local amenities ${index + 1}` : `Yerel imkanlar ${index + 1}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 360px"
                     className="object-cover"
@@ -178,26 +239,7 @@ export default function AboutClient() {
         <section className="bg-white">
           <div className="max-w-[1400px] mx-auto px-6 py-20">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                {
-                  title: 'GÜVENLİ KONAKLAMA',
-                  text:
-                    'Misafirlerimizin güvenliği için temizlik ve hijyen standartlarını titizlikle uygularız.',
-                  icon: <ShieldCheck className="h-6 w-6" />,
-                },
-                {
-                  title: '24 SAAT İPTAL HAKKI',
-                  text:
-                    'Planlarınız değişirse, uygun koşullarda 24 saat içinde iptal kolaylığı sunuyoruz.',
-                  icon: <KeyRound className="h-6 w-6" />,
-                },
-                {
-                  title: 'TAM ODA DONANIMI',
-                  text:
-                    'Odalarımız konforunuz için gerekli tüm detaylarla donatılmıştır.',
-                  icon: <BedDouble className="h-6 w-6" />,
-                },
-              ].map((card) => (
+              {assurances.map((card) => (
                 <div
                   key={card.title}
                   className="group border border-black/10 bg-white text-[#1c2c34] transition-all duration-600 ease-out hover:-translate-y-2 hover:shadow-2xl hover:bg-[#1c2c34] hover:text-white"
@@ -206,7 +248,7 @@ export default function AboutClient() {
                     <div className="mx-auto h-14 w-14 bg-[#ab9a8b] text-white flex items-center justify-center">
                       {card.icon}
                     </div>
-                    <h3 className="text-lg tracking-[0.2em]">{card.title}</h3>
+                    <h2 className="text-lg tracking-[0.2em]">{card.title}</h2>
                     <p className="text-sm leading-relaxed text-[#1c2c34]/70 group-hover:text-white/80 transition-colors duration-800">
                       {card.text}
                     </p>
@@ -216,73 +258,16 @@ export default function AboutClient() {
             </div>
           </div>
         </section>
-        <section
-          className="relative bg-white overflow-hidden group"
-          style={{
-            backgroundImage: "url('/images/otelBahce/resim11.jpeg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          <div className="absolute inset-0 transition-transform duration-[1600ms] ease-out group-hover:scale-[1.03]" />
-          <div className="absolute inset-0 bg-black/50 transition-colors duration-700 group-hover:bg-black/60" />
-
-          <div className="relative z-10 max-w-[1400px] mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
-            <div className="text-white space-y-4">
-              <p className="text-xs tracking-[0.35em] uppercase text-[#ab9a8b] transition-all duration-500 group-hover:text-white">
-                REZERVASYON
-              </p>
-              <h2 className="text-4xl md:text-5xl tracking-wide leading-snug transition-transform duration-700 ease-out group-hover:-translate-y-0.5">
-                ÖZEL TEKLİFLER İÇİN
-                <br />
-                DOĞRUDAN REZERVASYON
-              </h2>
-              <p className="text-sm text-white/80 max-w-md transition-colors duration-500 group-hover:text-white/90">
-                Doğrudan rezervasyonlarda daha iyi fiyat, öncelikli destek ve özel avantajlar sunuyoruz.
-              </p>
-            </div>
-
-            <div className="bg-white text-[#1c2c34] p-10 shadow-xl transition-all duration-700 ease-out hover:-translate-y-2 hover:shadow-2xl">
-              <div className="space-y-6">
-                {[
-                  { title: "En İyi Fiyat Garantisi", text: "Doğrudan rezervasyonlarda özel fiyat avantajı." },
-                  { title: "Öncelikli Oda Yükseltme", text: "Uygunluk durumuna göre oda yükseltme ayrıcalığı." },
-                  { title: "Yeme-İçme İndirimi", text: "Otel hizmetlerinde indirimli fiyatlar." },
-                ].map((item) => (
-                  <div
-                    key={item.title}
-                    className="border-b border-black/10 pb-4 transition-all duration-500 hover:border-black/25"
-                  >
-                    <p className="text-lg tracking-wide text-[#1c2c34] font-bold transition-transform duration-500 hover:translate-x-1">
-                      {item.title}
-                    </p>
-                    <p className="text-sm text-[#1c2c34] font-semibold tracking-wide">
-                      {item.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <Link
-                href="/reservation"
-                prefetch={false}
-                className="mt-6 inline-flex items-center justify-center border border-black/30 px-8 py-3 text-sm tracking-widest text-[#1c2c34]
-                                transition-all duration-500 hover:border-black hover:bg-[#1f2d34] hover:text-white hover:-translate-y-0.5"
-              >
-                REZERVASYON YAP
-              </Link>
-            </div>
-          </div>
-        </section>
-
         <section className="bg-white">
           <div className="max-w-[1400px] mx-auto px-6 py-20">
             <div className="space-y-6 text-[#1c2c34] text-center">
               <h2 className="text-4xl md:text-6xl tracking-wide">
-                Sosyal Medya&apos;da Takip Edin
+                {isEnglish ? "Follow Us on Social Media" : <>Sosyal Medya&apos;da Takip Edin</>}
               </h2>
               <p className="text-base text-[#1c2c34]/80">
-                Güncel görseller ve son haberlerimiz sosyal medya hesaplarımızda:
+                {isEnglish
+                  ? "Find our latest photos and news on our social media accounts:"
+                  : "Güncel görseller ve son haberlerimiz sosyal medya hesaplarımızda:"}
               </p>
               <div className="flex items-center justify-center gap-6 text-sm tracking-widest uppercase">
                 <Link
@@ -331,14 +316,14 @@ export default function AboutClient() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 border border-black/40 px-8 py-3 text-sm tracking-widest text-[#1c2c34] transition-all duration-300 hover:border-black hover:bg-[#1c2c34] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  INSTAGRAM&apos;DA TAKİP ET
+                  {isEnglish ? "FOLLOW US ON INSTAGRAM" : "INSTAGRAM'DA TAKİP ET"}
                 </Link>
               </div>
             </div>
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer locale={locale} />
     </>
   );
 };

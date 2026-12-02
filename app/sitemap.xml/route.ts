@@ -2,11 +2,7 @@ import { rooms } from "@/app/data/rooms";
 import { tours } from "@/app/data/tours";
 import { blogPosts } from "@/app/data/blogPosts";
 
-const baseUrl = "https://www.yildizhotelcappadocia.com";
-
-function isoDate(d: Date) {
-  return d.toISOString().split("T")[0];
-}
+const SITE_ORIGIN = "https://www.yildizhotelcappadocia.com";
 
 function escapeXml(str: string) {
   return str
@@ -19,7 +15,6 @@ function escapeXml(str: string) {
 
 type UrlEntry = {
   loc: string;
-  lastmod?: string;
   changefreq?:
     | "always"
     | "hourly"
@@ -28,65 +23,89 @@ type UrlEntry = {
     | "monthly"
     | "yearly"
     | "never";
-  priority?: number; 
+  priority?: number;
 };
 
 export async function GET() {
-  const today = isoDate(new Date());
-
   const staticEntries: UrlEntry[] = [
-    { loc: "/", changefreq: "weekly", priority: 1.0, lastmod: today },
-    { loc: "/about", changefreq: "monthly", priority: 0.6, lastmod: today },
-    { loc: "/rooms", changefreq: "weekly", priority: 0.9, lastmod: today },
-    { loc: "/tours", changefreq: "weekly", priority: 0.8, lastmod: today },
-    { loc: "/gallery", changefreq: "monthly", priority: 0.6, lastmod: today },
-    { loc: "/contact", changefreq: "yearly", priority: 0.5, lastmod: today },
-    { loc: "/blog", changefreq: "weekly", priority: 0.7, lastmod: today },
-    { loc: "/reservation", changefreq: "weekly", priority: 0.7, lastmod: today },
+    { loc: "/", changefreq: "weekly", priority: 1.0 },
+    { loc: "/en", changefreq: "weekly", priority: 1.0 },
+    { loc: "/about", changefreq: "monthly", priority: 0.6 },
+    { loc: "/en/about", changefreq: "monthly", priority: 0.6 },
+    { loc: "/rooms", changefreq: "weekly", priority: 0.9 },
+    { loc: "/en/rooms", changefreq: "weekly", priority: 0.9 },
+    { loc: "/en/tours", changefreq: "weekly", priority: 0.8 },
+    { loc: "/en/gallery", changefreq: "monthly", priority: 0.6 },
+    { loc: "/contact", changefreq: "yearly", priority: 0.5 },
+    { loc: "/en/contact", changefreq: "yearly", priority: 0.5 },
+    { loc: "/reservation", changefreq: "weekly", priority: 0.7 },
+    { loc: "/en/reservation", changefreq: "weekly", priority: 0.7 },
+    { loc: "/kvkk", changefreq: "yearly", priority: 0.3 },
+    { loc: "/en/kvkk", changefreq: "yearly", priority: 0.3 },
+    { loc: "/cerez-politikasi", changefreq: "yearly", priority: 0.3 },
+    { loc: "/en/cookie-policy", changefreq: "yearly", priority: 0.3 },
   ];
 
-  const roomEntries: UrlEntry[] = rooms.map((room) => ({
-    loc: `/rooms/${room.id}`,
-    changefreq: "monthly",
-    priority: 0.8,
-    lastmod: today,
-  }));
+  const roomEntries: UrlEntry[] = rooms.flatMap((room) => [
+    {
+      loc: `/rooms/${room.id}`,
+      changefreq: "monthly" as const,
+      priority: 0.8,
+    },
+    {
+      loc: `/en/rooms/${room.id}`,
+      changefreq: "monthly" as const,
+      priority: 0.8,
+    },
+  ]);
 
-  const tourEntries: UrlEntry[] = tours.map((tour) => ({
-    loc: `/tours/${tour.id}`,
-    changefreq: "monthly",
-    priority: 0.7,
-    lastmod: today,
-  }));
-
-  const blogEntries: UrlEntry[] = blogPosts.map((post) => ({
-    loc: `/blog/${post.slug}`,
-    changefreq: "yearly",
-    priority: 0.6,
-    lastmod: post.publishedAt
-      ? isoDate(new Date(post.publishedAt))
-      : today,
-  }));
-
-  const allEntries = [
-    ...staticEntries,
-    ...roomEntries,
-    ...tourEntries,
-    ...blogEntries,
+  const otherEntries: UrlEntry[] = [
+    { loc: "/tours", changefreq: "weekly", priority: 0.8 },
+    { loc: "/gallery", changefreq: "monthly", priority: 0.6 },
+    { loc: "/blog", changefreq: "weekly", priority: 0.7 },
+    { loc: "/en/blog", changefreq: "weekly", priority: 0.7 },
+    ...tours.flatMap((tour) => [
+      {
+        loc: `/tours/${tour.id}`,
+        changefreq: "monthly" as const,
+        priority: 0.7,
+      },
+      {
+        loc: `/en/tours/${tour.id}`,
+        changefreq: "monthly" as const,
+        priority: 0.7,
+      },
+    ]),
+    ...blogPosts.flatMap((post) => [
+      {
+        loc: `/blog/${post.slug}`,
+        changefreq: "yearly" as const,
+        priority: 0.6,
+      },
+      {
+        loc: `/en/blog/${post.slug}`,
+        changefreq: "yearly" as const,
+        priority: 0.6,
+      },
+    ]),
   ];
 
+  const allEntries = [...staticEntries, ...roomEntries, ...otherEntries];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allEntries
-  .map((u) => {
-    const loc = escapeXml(`${baseUrl}${u.loc}`);
-    const lastmod = u.lastmod ? `\n    <lastmod>${escapeXml(u.lastmod)}</lastmod>` : "";
-    const changefreq = u.changefreq ? `\n    <changefreq>${u.changefreq}</changefreq>` : "";
+  .map((entry) => {
+    const loc = escapeXml(`${SITE_ORIGIN}${entry.loc}`);
+    const changefreq = entry.changefreq
+      ? `\n    <changefreq>${entry.changefreq}</changefreq>`
+      : "";
     const priority =
-      typeof u.priority === "number" ? `\n    <priority>${u.priority.toFixed(1)}</priority>` : "";
+      typeof entry.priority === "number"
+        ? `\n    <priority>${entry.priority.toFixed(1)}</priority>`
+        : "";
 
     return `  <url>
-    <loc>${loc}</loc>${lastmod}${changefreq}${priority}
+    <loc>${loc}</loc>${changefreq}${priority}
   </url>`;
   })
   .join("\n")}

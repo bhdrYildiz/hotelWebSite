@@ -11,10 +11,18 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { rooms } from '../data/rooms';
 import type { Swiper as SwiperType } from 'swiper';
+import { enHomeContent } from "../data/enHomeContent";
 
-const RoomsSection = () => {
+const RoomsSection = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
     const [activeRoom, setActiveRoom] = useState(0);
     const [swiperInstance] = useState<SwiperType | null>(null);
+    const activeRoomData = rooms[activeRoom];
+    const englishRoom = locale === "en"
+        ? enHomeContent.rooms.detailsByRoom[activeRoomData.id as keyof typeof enHomeContent.rooms.detailsByRoom]
+        : undefined;
+    const roomName = englishRoom?.name ?? activeRoomData.name;
+    const roomDescription = englishRoom?.description ?? activeRoomData.description;
+    const roomFeatures = englishRoom?.features ?? activeRoomData.features;
 
     return (
         <section className="relative bg-white py-20 font-cormorant overflow-x-hidden" id="rooms">
@@ -29,22 +37,29 @@ const RoomsSection = () => {
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                         <div>
                             <h2 className="text-4xl md:text-5xl lg:text-6xl font-light text-[#1c2c34] mb-2 uppercase tracking-wide">
-                                Odalarımızı Keşfedin
+                                {locale === "en" ? enHomeContent.rooms.heading : "Odalarımızı Keşfedin"}
                             </h2>
                             <p className="text-lg text-gray-600 max-w-xl">
-                                Odalarımızın detaylarını keşfedin ve hizmetlerimizi deneyimleyin.
+                                {locale === "en"
+                                    ? enHomeContent.rooms.description
+                                    : "Odalarımızın detaylarını keşfedin ve hizmetlerimizi deneyimleyin."}
                             </p>
                         </div>
 
 
                         <div className="flex items-center gap-3">
                             <span className="text-sm text-gray-500 mr-2 hidden lg:block">
-                                Odalarımız ({rooms.length} oda)
+                                {locale === "en"
+                                    ? enHomeContent.rooms.count(rooms.length)
+                                    : `Odalarımız (${rooms.length} oda)`}
                             </span>
                             <div className="flex gap-2 overflow-x-auto max-w-full pr-2 [-webkit-overflow-scrolling:touch]">
                                 {rooms.slice(0, 7).map((room, index) => (
                                     <button
                                         key={room.id}
+                                        type="button"
+                                        aria-label={`${room.name} odasını seç`}
+                                        aria-pressed={activeRoom === index}
                                         onClick={() => {
                                             setActiveRoom(index);
                                             swiperInstance?.slideTo(index);
@@ -81,28 +96,34 @@ const RoomsSection = () => {
                         >
 
                             <h3 className="text-3xl lg:text-4xl font-light text-white mb-8 uppercase tracking-wider">
-                                {rooms[activeRoom].name}
+                                {roomName}
                             </h3>
 
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 mb-8 text-white">
                                 <div className="min-w-0">
-                                    <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">Oda No</p>
-                                    <p className="text-2xl font-light">{rooms[activeRoom].idName}</p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">
+                                        {locale === "en" ? enHomeContent.rooms.roomNumber : "Oda No"}
+                                    </p>
+                                    <p className="text-2xl font-light">{activeRoomData.idName}</p>
                                 </div>
 
                                 <div className="min-w-0 sm:border-l sm:border-gray-600 sm:pl-6">
-                                    <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">Alan</p>
-                                    <p className="text-2xl font-light">{rooms[activeRoom].size}</p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">
+                                        {locale === "en" ? enHomeContent.rooms.area : "Alan"}
+                                    </p>
+                                    <p className="text-2xl font-light">{activeRoomData.size}</p>
                                 </div>
 
                                 <div className="min-w-0 sm:border-l sm:border-gray-600 sm:pl-6">
-                                    <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">Kapasite</p>
-                                    <p className="text-2xl font-light">{rooms[activeRoom].capacity}</p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">
+                                        {locale === "en" ? enHomeContent.rooms.capacity : "Kapasite"}
+                                    </p>
+                                    <p className="text-2xl font-light">{activeRoomData.capacity}</p>
                                 </div>
                             </div>
 
                             <p className="text-gray-300 leading-relaxed mb-8 text-base">
-                                {rooms[activeRoom].description}
+                                {roomDescription}
                             </p>
 
 
@@ -110,39 +131,55 @@ const RoomsSection = () => {
                                 <div className="flex items-start gap-4 text-gray-300">
                                     <FaBed className="text-[#ab9a8b] mt-1 flex-shrink-0" size={18} />
                                     <div>
-                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">Yatak:</p>
-                                        <p className="text-base">King Size Yatak</p>
+                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">
+                                            {locale === "en" ? enHomeContent.rooms.bed : "Yatak:"}
+                                        </p>
+                                        <p className="text-base">
+                                            {locale === "en" ? enHomeContent.rooms.kingBed : "King Size Yatak"}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-4 text-gray-300">
                                     <FaUsers className="text-[#ab9a8b] mt-1 flex-shrink-0" size={18} />
                                     <div>
-                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">Kapasite:</p>
-                                        <p className="text-base">{rooms[activeRoom].capacity} Kişi</p>
+                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">
+                                            {locale === "en" ? enHomeContent.rooms.guestCapacity : "Kapasite:"}
+                                        </p>
+                                        <p className="text-base">
+                                            {activeRoomData.capacity} {locale === "en" ? enHomeContent.rooms.guestUnit : "Kişi"}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-4 text-gray-300">
                                     <FaStar className="text-[#ab9a8b] mt-1 flex-shrink-0" size={18} />
                                     <div>
-                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">Özellik:</p>
-                                        <p className="text-base">{rooms[activeRoom].features.join(", ")}</p>
+                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">
+                                            {locale === "en" ? enHomeContent.rooms.features : "Özellik:"}
+                                        </p>
+                                        <p className="text-base">{roomFeatures.join(", ")}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-4 text-gray-300">
                                     <FaWifi className="text-[#ab9a8b] mt-1 flex-shrink-0" size={18} />
                                     <div>
-                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">Hizmet:</p>
-                                        <p className="text-base">Açık Büfe Kahvaltı, Ücretsiz Otopark, Ücretsiz WiFi</p>
+                                        <p className="text-sm uppercase tracking-wider text-gray-400 mb-1">
+                                            {locale === "en" ? enHomeContent.rooms.services : "Hizmet:"}
+                                        </p>
+                                        <p className="text-base">
+                                            {locale === "en"
+                                                ? enHomeContent.rooms.servicesDescription
+                                                : "Açık Büfe Kahvaltı, Ücretsiz Otopark, Ücretsiz WiFi"}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
 
                             <Link
-                                href={`/rooms/${rooms[activeRoom].id}`}
+                                href={locale === "en" ? `/en/rooms/${activeRoomData.id}` : `/rooms/${activeRoomData.id}`}
                                 className="inline-flex items-center justify-center bg-white hover:bg-[#ab9a8b] text-[#1c2c34] hover:text-white px-10 py-4 text-sm font-bold uppercase tracking-widest transition-all duration-300"
                                 prefetch={false}
                             >
-                                Oda Detayları
+                                {locale === "en" ? enHomeContent.rooms.details : "Oda Detayları"}
                             </Link>
                         </motion.div>
                     </div>
@@ -169,7 +206,9 @@ const RoomsSection = () => {
                                             <div className="relative w-full h-full overflow-hidden">
                                                 <Image
                                                     src={image}
-                                                    alt={`${rooms[activeRoom].name} - Görsel ${imgIndex + 1}`}
+                                                    alt={locale === "en"
+                                                        ? enHomeContent.rooms.imageAlt(roomName, imgIndex)
+                                                        : `${activeRoomData.name} - Görsel ${imgIndex + 1}`}
                                                     fill
                                                     sizes="(max-width: 768px) 100vw, (max-width: 1400px) 90vw, 1400px"
                                                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -180,13 +219,19 @@ const RoomsSection = () => {
                                         </SwiperSlide>
                                     ))}
                                 </Swiper>
-                                <button className="room-image-nav-prev absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11
+                                <button
+                                    type="button"
+                                    aria-label={locale === "en" ? "Previous room image" : "Önceki oda görseli"}
+                                    className="room-image-nav-prev absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11
 bg-white hover:bg-[#ab9a8b] text-[#1c2c34] hover:text-white flex items-center justify-center
 transition-all duration-300 shadow-lg opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
                                     <FaArrowLeft size={14} />
                                 </button>
 
-                                <button className="room-image-nav-next absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11
+                                <button
+                                    type="button"
+                                    aria-label={locale === "en" ? "Next room image" : "Sonraki oda görseli"}
+                                    className="room-image-nav-next absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11
 bg-white hover:bg-[#ab9a8b] text-[#1c2c34] hover:text-white flex items-center justify-center
 transition-all duration-300 shadow-lg opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
                                     <FaArrowRight size={14} />
@@ -204,11 +249,11 @@ transition-all duration-300 shadow-lg opacity-100 lg:opacity-0 lg:group-hover:op
                     className="text-center mt-12"
                 >
                     <Link
-                        href="/rooms"
+                        href={locale === "en" ? "/en/rooms" : "/rooms"}
                         prefetch={false}
                         className="inline-flex items-center justify-center border-2 border-[#1c2c34] text-[#1c2c34] hover:bg-[#1c2c34] hover:text-white px-12 py-4 text-sm font-medium uppercase tracking-widest transition-all duration-300"
                     >
-                        Tüm Odaları Görüntüle
+                        {locale === "en" ? enHomeContent.rooms.allRooms : "Tüm Odaları Görüntüle"}
                     </Link>
                 </motion.div>
             </div>

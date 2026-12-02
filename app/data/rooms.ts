@@ -167,8 +167,8 @@ export const rooms: Room[] = [
     id: "room-104",
     name: "Deluxe Room",
     images: [
-      "/images/room-104/104-1.jpg",
-      "/images/room-104/104-2.jpg",
+      "/images/room-104/104-1.jpeg",
+      "/images/room-104/104-2.jpeg",
       "/images/room-104/104-3.jpg",
       "/images/room-104/104-4.jpg",
       "/images/room-104/104-5.jpg",

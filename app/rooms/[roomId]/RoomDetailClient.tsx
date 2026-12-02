@@ -4,10 +4,12 @@ import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import Image from 'next/image';
 import { rooms } from '@/app/data/rooms';
+import { enHomeContent } from '@/app/data/enHomeContent';
 import { useState } from 'react';
 import Link from 'next/link';
 import { iconMap } from '@/app/constant/iconMap';
 import { Bed, ChevronUp, ChevronDown, Square, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
 import PageHero from '@/app/components/PageHero';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -15,10 +17,49 @@ import { addDays as dfAddDays, startOfDay } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
 import React from "react";
 
+const turkishRoomContentById: Record<
+    string,
+    { name: string; description: string; heroSubtitle: string }
+> = {
+    "room-105": {
+        name: "Özel Havuzlu King Suit 105",
+        description:
+            "45 m² büyüklüğündeki 105 numaralı king suitte odaya ait özel havuz bulunur. Büyük yatak, klima, Wi-Fi, akıllı TV, minibar ve oturma grubu gibi oda özelliklerini inceleyin.",
+        heroSubtitle: "45 M² • ÖZEL HAVUZ",
+    },
+    "room-202": {
+        name: "Jakuzili Oda 202",
+        description:
+            "40 m² büyüklüğündeki 202 numaralı odada jakuzi oda içinde yer alır. Büyük yatak, Wi-Fi, TV, banyo, minibar ve oda servisi özelliklerini inceleyin.",
+        heroSubtitle: "40 M² • ODA İÇİNDE JAKUZİ",
+    },
+    "room-203": {
+        name: "Jakuzili Oda 203",
+        description:
+            "35 m² büyüklüğündeki 203 numaralı odada jakuzi banyo bölümündedir. Büyük yatak, TV, banyo, minibar ve oda servisi özelliklerini inceleyin.",
+        heroSubtitle: "35 M² • BANYODA JAKUZİ",
+    },
+};
 
-export default function RoomDetailClient({ roomId }: { roomId: string }) {
+export default function RoomDetailClient({
+    roomId,
+    locale = "tr",
+}: {
+    roomId: string;
+    locale?: "tr" | "en";
+}) {
+    const isEnglish = locale === "en";
+    const detailText = enHomeContent.rooms.detailPage;
     const room = rooms.find((room) => room.id === roomId);
     const otherRooms = rooms.filter((r) => r.id !== roomId);
+    const englishRoom = isEnglish
+        ? enHomeContent.rooms.detailsByRoom[roomId as keyof typeof enHomeContent.rooms.detailsByRoom]
+        : undefined;
+    const turkishRoomContent = isEnglish ? undefined : turkishRoomContentById[roomId];
+    const roomName = englishRoom?.name ?? turkishRoomContent?.name ?? room?.name ?? "";
+    const roomDescription =
+        englishRoom?.description ?? turkishRoomContent?.description ?? room?.description;
+    const roomFeatures = englishRoom?.features ?? room?.features;
     const [selectedImage, setSelectedImage] = useState(0);
     const [isImageLoading, setIsImageLoading] = useState(false);
     const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
@@ -39,21 +80,30 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
     const checkOutRef = React.useRef<DatePickerInstance | null>(null);
 
     if (!room) {
-        return <div className="text-center py-20 text-lg">Oda bulunamadı.</div>;
+        return <div className="text-center py-20 text-lg">{isEnglish ? detailText.notFound : "Oda bulunamadı."}</div>;
     }
+
+    const whatsappMessage = isEnglish
+        ? `Hello, I would like information about the ${roomName}.`
+        : `Merhaba, ${roomName} hakkında bilgi almak istiyorum.`;
+    const whatsappHref = `https://wa.me/905325645277?text=${encodeURIComponent(whatsappMessage)}`;
 
     return (
         <>
             <Header />
             <main className="font-cormorant bg-white text-[#1c2c34]">
                 <PageHero
-                    title={room.name}
-                    subtitle="- ODA DETAYLARINI İNCELEYİN -"
+                    title={roomName}
+                    subtitle={
+                        isEnglish
+                            ? detailText.heroSubtitle
+                            : turkishRoomContent?.heroSubtitle ?? "- ODA DETAYLARINI İNCELEYİN -"
+                    }
                     backgroundImage="/images/otelBahce/resim12.jpeg"
                     breadcrumbs={[
-                        { label: 'ANA SAYFA', href: '/' },
-                        { label: 'ODALAR', href: '/rooms' },
-                        { label: room.name },
+                        { label: isEnglish ? detailText.home : 'ANA SAYFA', href: isEnglish ? "/en" : "/" },
+                        { label: isEnglish ? detailText.roomList : 'ODALAR', href: isEnglish ? "/en/rooms" : '/rooms' },
+                        { label: roomName },
                     ]}
                 />
 
@@ -71,8 +121,9 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                 <Image
                                     key={selectedImage}
                                     src={room.images[selectedImage]}
-                                    alt={`${room.name}`}
+                                    alt={roomName ?? room.name}
                                     priority
+                                    data-critical-image
                                     fill
                                     className={`object-cover transition-all duration-500 ${isImageLoading ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
                                         } group-hover:scale-110`}
@@ -86,7 +137,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                             setSelectedImage((v) => (v - 1 + room.images.length) % room.images.length);
                                         }}
                                         className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow"
-                                        aria-label="Önceki görsel"
+                                        aria-label={isEnglish ? detailText.previousImage : "Önceki görsel"}
                                     >
                                         <ChevronLeft className="h-5 w-5" />
                                     </button>
@@ -98,7 +149,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                             setSelectedImage((v) => (v + 1) % room.images.length);
                                         }}
                                         className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 grid place-items-center shadow"
-                                        aria-label="Sonraki görsel"
+                                        aria-label={isEnglish ? detailText.nextImage : "Sonraki görsel"}
                                     >
                                         <ChevronRight className="h-5 w-5" />
                                     </button>
@@ -130,9 +181,16 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                             ? 'ring-1 ring-[#1f2d34]'
                                             : 'opacity-70 hover:opacity-100 hover:scale-105'
                                             }`}
-                                        aria-label={`Görsel ${index + 1}`}
+                                        aria-label={isEnglish ? detailText.imageAlt(roomName ?? room.name, index) : `Görsel ${index + 1}`}
                                     >
-                                        <Image src={img} alt={`${room.name} thumbnail ${index + 1}`} fill className="object-cover" />
+                                        <Image
+                                            src={img}
+                                            alt={isEnglish
+                                                ? detailText.thumbnailAlt(roomName ?? room.name, index)
+                                                : `${roomName} thumbnail ${index + 1}`}
+                                            fill
+                                            className="object-cover"
+                                        />
                                     </button>
                                 ))}
                             </div>
@@ -141,26 +199,36 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                         <div className="w-full lg:w-[40%] space-y-8">
                             <div className="bg-[#f5f5f0] border border-gray-200 p-8">
                                 <p className="text-5xl font-bold text-[#c9b896] text-center">{room.price} <span className="text-lg text-gray-600">€</span></p>
-                                <p className="text-lg font-semibold text-gray-700 mb-2 text-center">Çift Kişilik Fiyat</p>
+                                <p className="text-lg font-semibold text-gray-700 mb-2 text-center">
+                                    {isEnglish ? detailText.priceLabel : "Çift Kişilik Fiyat"}
+                                </p>
                             </div>
 
                             <div className="bg-white border border-gray-200 p-8">
-                                <h3 className="text-2xl font-bold mb-6 text-[#1c2c34]">Özellikler:</h3>
+                                <h2 className="text-2xl font-bold mb-6 text-[#1c2c34]">
+                                    {isEnglish ? detailText.featuresHeading : "Özellikler:"}
+                                </h2>
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-3">
                                         <Square size={24} className="text-gray-600 flex-shrink-0" />
-                                        <span className="text-base text-gray-800">Alan: {room.size}</span>
+                                        <span className="text-base text-gray-800">
+                                            {isEnglish ? detailText.area : "Alan:"} {room.size}
+                                        </span>
                                     </div>
 
                                     <div className="flex items-center gap-3">
                                         <Bed size={24} className="text-gray-600 flex-shrink-0" />
-                                        <span className="text-base text-gray-800">Yatak Tipi: King Size</span>
+                                        <span className="text-base text-gray-800">
+                                            {isEnglish ? detailText.bedType : "Yatak Tipi: King Size"}
+                                        </span>
                                     </div>
 
                                     {room.features.map((feature, i) => (
                                         <div key={i} className="flex items-center gap-3">
                                             <span className="text-gray-600 flex-shrink-0">{iconMap[feature]?.()}</span>
-                                            <span className="text-base text-gray-800">{feature}</span>
+                                            <span className="text-base text-gray-800">
+                                                {isEnglish ? roomFeatures?.[i] : feature}
+                                            </span>
                                         </div>
                                     ))}
                                 </div>
@@ -171,35 +239,45 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
 
                 <section className="bg-[#2c3e45] w-full py-12">
                     <div className="max-w-[1280px] mx-auto px-8 text-white">
-                        <h2 className="text-3xl leading-relaxed tracking-wide font-semibold text-white">{room.name} sizi bekliyor !</h2>
+                        <h2 className="text-3xl leading-relaxed tracking-wide font-semibold text-white">
+                            {isEnglish
+                                ? detailText.similarRoomHeading(roomName ?? room.name)
+                                : `${roomName} sizi bekliyor !`}
+                        </h2>
                         <p className="text-base text-white leading-8 tracking-wide mt-4">
-                            {room.description}
+                            {roomDescription}
                         </p>
                         <p className="text-sm leading-7 tracking-wide mb-8 text-white mt-6">
-                            Otelimiz içerisinde 7/24 güvenlik kamerası ile korunan otopark alanımız mevcuttur.
-                            Otelimiz 24 saat açık olup her hangi bir sorunuz olduğunda resepsiyonumuzda size yardımcı olabiliriz.
-                            Fiyatlarımıza açık büfe kahvaltı ve KDV dahildir.
+                            {isEnglish ? detailText.hotelInformation : <>
+                                Otelimiz içerisinde 7/24 güvenlik kamerası ile korunan otopark alanımız mevcuttur.
+                                Otelimiz 24 saat açık olup her hangi bir sorunuz olduğunda resepsiyonumuzda size yardımcı olabiliriz.
+                                Fiyatlarımıza açık büfe kahvaltı ve KDV dahildir.
+                            </>}
                         </p>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 mb-8 text-base tracking-wide leading-7">
                             <div>
-                                <p>Giriş Saati: 14:00</p>
+                                <p>{isEnglish ? detailText.checkInTime : "Giriş Saati: 14:00"}</p>
                             </div>
                             <div>
-                                <p>Evcil Hayvanlar Kabul Edilmez</p>
+                                <p>{isEnglish ? detailText.petsNotAllowed : "Evcil Hayvanlar Kabul Edilmez"}</p>
                             </div>
                             <div>
-                                <p>Çıkış Saati: 11:30</p>
+                                <p>{isEnglish ? detailText.checkOutTime : "Çıkış Saati: 11:30"}</p>
                             </div>
                             <div>
-                                <p>Oda içerisinde sigara içilmez</p>
+                                <p>{isEnglish ? detailText.noSmoking : "Oda içerisinde sigara içilmez"}</p>
                             </div>
                         </div>
 
                         <div className="border-t border-gray-600 pt-6">
-                            <h4 className="text-xl font-bold mb-4 uppercase tracking-wider">İptal POLİTİKAMIZ</h4>
+                            <h3 className="text-xl font-bold mb-4 uppercase tracking-wider">
+                                {isEnglish ? detailText.cancellationHeading : "İptal POLİTİKAMIZ"}
+                            </h3>
                             <p className="text-base leading-relaxed tracking-wide text-white">
-                                Rezervasyon yapılan tarihe 1 hafta kala iptallerde ücret iadesi yapılmamaktadır.
+                                {isEnglish
+                                    ? detailText.cancellationText
+                                    : "Rezervasyon yapılan tarihe 1 hafta kala iptallerde ücret iadesi yapılmamaktadır."}
                             </p>
                         </div>
                     </div>
@@ -209,10 +287,16 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                     <div className="max-w-[1320px] mx-auto px-8">
                         <div className="flex flex-col lg:flex-row gap-12">
                             <div className="w-full lg:w-[40%] space-y-6">
-                                <p className="text-sm tracking-widest text-[#ab9a8b] uppercase">YILDIZ OTEL ÜRGÜP</p>
-                                <h2 className="text-4xl md:text-5xl font-bold text-[#1c2c34]">Müsaitliği Kontrol Et</h2>
+                                <p className="text-sm tracking-widest text-[#ab9a8b] uppercase">
+                                    {isEnglish ? "YILDIZ HOTEL ÜRGÜP" : "YILDIZ OTEL ÜRGÜP"}
+                                </p>
+                                <h2 className="text-4xl md:text-5xl font-bold text-[#1c2c34]">
+                                    {isEnglish ? detailText.availabilityHeading : "Müsaitliği Kontrol Et"}
+                                </h2>
                                 <p className="text-base text-[#1c2c34] leading-relaxed tracking-wide">
-                                    Müsaitliği kontrol etmek için tarih ve oda türünü seçip kontrol edebilirsiniz veya telefon ile aşağıdaki numaradan bize ulaşabilirsiniz.
+                                    {isEnglish
+                                        ? detailText.availabilityDescription
+                                        : "Müsaitliği kontrol etmek için tarih ve oda türünü seçip kontrol edebilirsiniz veya telefon ile aşağıdaki numaradan bize ulaşabilirsiniz."}
                                 </p>
 
                                 <div className="flex items-center gap-4 pt-6">
@@ -222,7 +306,9 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                         </svg>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-[#1c2c34] uppercase tracking-wider">Bilgi ve Rezervasyon</p>
+                                        <p className="text-xs text-[#1c2c34] uppercase tracking-wider">
+                                            {isEnglish ? detailText.contactForInformation : "Bilgi ve Rezervasyon"}
+                                        </p>
                                         <p className="text-2xl font-bold text-[#1c2c34]">+90 532 564 52 77</p>
                                     </div>
                                 </div>
@@ -232,10 +318,11 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                 <div className="mb-8">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-2">Check-in</label>
+                                            <label htmlFor="room-check-in" className="block text-sm font-medium text-gray-700 mb-2">Check-in</label>
 
                                             <div className="flex items-center justify-between w-full px-4 py-3 border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-[#1f2d34]">
                                                 <DatePicker
+                                                    id="room-check-in"
                                                     ref={checkInRef}
                                                     selected={checkInDate}
 
@@ -260,7 +347,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                                     type="button"
                                                     onClick={() => checkInRef.current?.setOpen?.(true)}
                                                     className="ml-3 text-gray-500 hover:text-gray-700"
-                                                    aria-label="Takvimi aç (check-in)"
+                                                    aria-label={isEnglish ? detailText.openCheckInCalendar : "Takvimi aç (check-in)"}
                                                 >
                                                     <CalendarIcon className="h-5 w-5" />
                                                 </button>
@@ -269,10 +356,11 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
 
 
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-2">Check-out</label>
+                                            <label htmlFor="room-check-out" className="block text-sm font-medium text-gray-700 mb-2">Check-out</label>
 
                                             <div className="flex items-center justify-between w-full px-4 py-3 border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-[#1f2d34]">
                                                 <DatePicker
+                                                    id="room-check-out"
                                                     ref={checkOutRef}
                                                     selected={checkOutDate}
 
@@ -291,7 +379,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                                     type="button"
                                                     onClick={() => checkOutRef.current?.setOpen?.(true)}
                                                     className="ml-3 text-gray-500 hover:text-gray-700"
-                                                    aria-label="Takvimi aç (check-out)"
+                                                    aria-label={isEnglish ? detailText.openCheckOutCalendar : "Takvimi aç (check-out)"}
                                                 >
                                                     <CalendarIcon className="h-5 w-5" />
                                                 </button>
@@ -302,24 +390,30 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
 
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                                         <div className="md:col-span-1">
-                                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Oda Türü
+                                            <label htmlFor="room-type" className="block text-sm font-medium text-gray-700 mb-2">
+                                                {isEnglish ? detailText.roomType : "Oda Türü"}
                                             </label>
-                                            <select className="w-full px-2 py-4 border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#1f2d34]">
-                                                <option>{room.name}</option>
+                                            <select id="room-type" className="w-full px-2 py-4 border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#1f2d34]">
+                                                <option>{roomName}</option>
                                             </select>
                                         </div>
 
                                         {/* ADULTS */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-2">Yetişkin</label>
+                                            <p id="room-adults-label" className="block text-sm font-medium text-gray-700 mb-2">
+                                                {isEnglish ? detailText.adults : "Yetişkin"}
+                                            </p>
 
-                                            <div className="flex items-center justify-between w-full px-4 py-2 border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-[#1f2d34]">
+                                            <div
+                                                role="group"
+                                                aria-labelledby="room-adults-label"
+                                                className="flex items-center justify-between w-full px-4 py-2 border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-[#1f2d34]"
+                                            >
                                                 <button
                                                     type="button"
                                                     onClick={() => setAdults((v) => clamp(v - 1, 1, 6))}
                                                     className="h-9 w-9 rounded-full border border-gray-300 grid place-items-center hover:bg-gray-50 transition-colors"
-                                                    aria-label="Yetişkin azalt"
+                                                    aria-label={isEnglish ? detailText.decreaseAdults : "Yetişkin azalt"}
                                                 >
                                                     <ChevronDown className="h-4 w-4 text-gray-700" />
                                                 </button>
@@ -330,7 +424,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                                     type="button"
                                                     onClick={() => setAdults((v) => clamp(v + 1, 1, 6))}
                                                     className="h-9 w-9 rounded-full border border-gray-300 grid place-items-center hover:bg-gray-50 transition-colors"
-                                                    aria-label="Yetişkin artır"
+                                                    aria-label={isEnglish ? detailText.increaseAdults : "Yetişkin artır"}
                                                 >
                                                     <ChevronUp className="h-4 w-4 text-gray-700" />
                                                 </button>
@@ -339,14 +433,20 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
 
                                         {/* CHILDREN */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-2">Çocuk</label>
+                                            <p id="room-children-label" className="block text-sm font-medium text-gray-700 mb-2">
+                                                {isEnglish ? detailText.children : "Çocuk"}
+                                            </p>
 
-                                            <div className="flex items-center justify-between w-full px-4 py-2 border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-[#1f2d34]">
+                                            <div
+                                                role="group"
+                                                aria-labelledby="room-children-label"
+                                                className="flex items-center justify-between w-full px-4 py-2 border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-[#1f2d34]"
+                                            >
                                                 <button
                                                     type="button"
                                                     onClick={() => setChildren((v) => clamp(v - 1, 0, 6))}
                                                     className="h-9 w-9 rounded-full border border-gray-300 grid place-items-center hover:bg-gray-50 transition-colors"
-                                                    aria-label="Çocuk azalt"
+                                                    aria-label={isEnglish ? detailText.decreaseChildren : "Çocuk azalt"}
                                                 >
                                                     <ChevronDown className="h-4 w-4 text-gray-700" />
                                                 </button>
@@ -357,7 +457,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                                     type="button"
                                                     onClick={() => setChildren((v) => clamp(v + 1, 0, 6))}
                                                     className="h-9 w-9 rounded-full border border-gray-300 grid place-items-center hover:bg-gray-50 transition-colors"
-                                                    aria-label="Çocuk artır"
+                                                    aria-label={isEnglish ? detailText.increaseChildren : "Çocuk artır"}
                                                 >
                                                     <ChevronUp className="h-4 w-4 text-gray-700" />
                                                 </button>
@@ -367,14 +467,22 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                     </div>
                                 </div>
 
-                                <Link href="/reservation" className="block" prefetch={false}>
-                                    <button
-                                        type="button"
-                                        className="w-full cursor-pointer py-4 bg-[#1f2d34] text-white text-lg font-semibold tracking-wider uppercase hover:bg-[#2a3d47] transition-colors"
-                                    >
-                                        Rezervasyon Yap
-                                    </button>
+                                <Link
+                                    href={isEnglish ? "/en/reservation" : "/reservation"}
+                                    className="block w-full cursor-pointer px-6 py-4 bg-[#1f2d34] text-center text-white text-lg font-semibold tracking-wider uppercase hover:bg-[#2a3d47] transition-colors"
+                                    prefetch={false}
+                                >
+                                    {isEnglish ? detailText.reservation : "Rezervasyon Yap"}
                                 </Link>
+                                <a
+                                    href={whatsappHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-3 inline-flex w-full items-center justify-center gap-2 border border-[#1c2c34]/20 px-6 py-3 text-center text-[#1c2c34] transition-colors hover:border-[#ab9a8b] hover:bg-[#f7f4f1]"
+                                >
+                                    <FaWhatsapp className="h-5 w-5 text-[#25D366]" aria-hidden="true" />
+                                    {isEnglish ? "Ask about this room on WhatsApp" : "Bu oda için WhatsApp’tan bilgi al"}
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -382,33 +490,45 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
 
                 <section className="bg-white w-full py-12">
                     <div className="max-w-[1280px] mx-auto px-8">
-                        <p className="text-sm tracking-widest text-[#ab9a8b] uppercase mb-4">YILDIZ OTEL</p>
-                        <h2 className="text-4xl md:text-5xl font-bold text-[#1c2c34] mb-12">Benzer Odalar</h2>
+                        <p className="text-sm tracking-widest text-[#ab9a8b] uppercase mb-4">
+                            {isEnglish ? "YILDIZ HOTEL" : "YILDIZ OTEL"}
+                        </p>
+                        <h2 className="text-4xl md:text-5xl font-bold text-[#1c2c34] mb-12">
+                            {isEnglish ? detailText.similarRooms : "Benzer Odalar"}
+                        </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             {otherRooms.slice(0, 3).map((r) => (
                                 <Link
                                     key={r.id}
-                                    href={`/rooms/${r.id}`}
+                                    href={isEnglish ? `/en/rooms/${r.id}` : `/rooms/${r.id}`}
                                     className="group relative block overflow-hidden"
                                     prefetch={false}
                                 >
                                     <div className="relative h-[460px] overflow-hidden">
                                         <Image
                                             src={r.images[0]}
-                                            alt={r.name}
+                                            alt={isEnglish
+                                                ? enHomeContent.rooms.detailsByRoom[r.id as keyof typeof enHomeContent.rooms.detailsByRoom]?.name ?? r.name
+                                                : r.name}
                                             fill
                                             className="object-cover transition-transform duration-500 group-hover:scale-110"
                                         />
                                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-500"></div>
 
                                         <div className="absolute bottom-8 left-0 right-0 px-8 text-white flex flex-col transition-all duration-500 group-hover:bottom-12">
-                                            <p className="text-sm tracking-wider font-bold mb-2 uppercase">{r.price} $ / Gecelik Fiyat</p>
-                                            <h3 className="text-2xl font-bold">{r.name}</h3>
+                                            <p className="text-sm tracking-wider font-bold mb-2 uppercase">
+                                                {r.price} $ / {isEnglish ? detailText.nightlyPrice : "Gecelik Fiyat"}
+                                            </p>
+                                            <h3 className="text-2xl font-bold">
+                                                {isEnglish
+                                                    ? enHomeContent.rooms.detailsByRoom[r.id as keyof typeof enHomeContent.rooms.detailsByRoom]?.name ?? r.name
+                                                    : r.name}
+                                            </h3>
 
                                             <div className="max-h-0 overflow-hidden transition-all duration-500 group-hover:max-h-20 group-hover:mt-4">
                                                 <span className="text-sm tracking-wider uppercase relative pb-1 inline-block">
-                                                    Daha Fazla Bilgi
+                                                    {isEnglish ? detailText.moreInformation : "Daha Fazla Bilgi"}
                                                     <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-white transition-all duration-500 delay-100 group-hover:w-full"></span>
                                                 </span>
                                             </div>
@@ -420,7 +540,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                     </div>
                 </section>
             </main>
-            <Footer />
+            <Footer locale={locale} />
             {fullscreenIndex !== null && (
                 <div
                     className="fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center p-8 md:p-12"
@@ -437,7 +557,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                             <button
                                 className="gallery-lightbox__close"
                                 onClick={() => setFullscreenIndex(null)}
-                                aria-label="Kapat"
+                                aria-label={isEnglish ? detailText.close : "Kapat"}
                             >
                                 ×
                             </button>
@@ -450,7 +570,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                     const prevIndex = (fullscreenIndex - 1 + room.images.length) % room.images.length;
                                     setFullscreenIndex(prevIndex);
                                 }}
-                                aria-label="Önceki"
+                                aria-label={isEnglish ? detailText.previousImage : "Önceki"}
                             >
                                 <svg
                                     viewBox="0 0 24 24"
@@ -471,7 +591,9 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                             <div className="relative h-full w-full">
                                 <Image
                                     src={room.images[fullscreenIndex]}
-                                    alt={`${room.name} - ${fullscreenIndex + 1}`}
+                                    alt={isEnglish
+                                        ? detailText.imageAlt(roomName ?? room.name, fullscreenIndex)
+                                        : `${room.name} - ${fullscreenIndex + 1}`}
                                     fill
                                     sizes="(max-width: 768px) 100vw, 1200px"
                                     className="object-cover shadow-2xl"
@@ -485,7 +607,7 @@ export default function RoomDetailClient({ roomId }: { roomId: string }) {
                                     const nextIndex = (fullscreenIndex + 1) % room.images.length;
                                     setFullscreenIndex(nextIndex);
                                 }}
-                                aria-label="Sonraki"
+                                aria-label={isEnglish ? detailText.nextImage : "Sonraki"}
                             >
                                 <svg
                                     viewBox="0 0 24 24"
