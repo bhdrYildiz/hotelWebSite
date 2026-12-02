@@ -12,6 +12,49 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "urgup-otel-rehberi-yildiz-otel-kapadokya",
+    title: "Ürgüp Otel Rehberi: Yıldız Otel’in Hikâyesi",
+    excerpt:
+      "Ürgüp merkezindeki Yıldız Otel’in 1989’dan başlayan hikâyesini, 2025 restorasyonunu, oda seçeneklerini ve Kapadokya’yı keşfetmeye elverişli konumunu tanıyın.",
+    coverImage: "/images/otelBahce/yenigorsel3.webp",
+    publishedAt: "2026-12-03",
+    author: "Yıldız Otel",
+    categories: ["Otel Rehberi"],
+    tags: [
+      "Kapadokya Otel",
+      "Ürgüp Otel",
+      "Ürgüp Otelleri",
+      "Kapadokya Konaklama",
+      "Ürgüp Konaklama",
+      "2025 Restorasyon",
+    ],
+    content: `Kapadokya seyahati için otel ararken konum, oda özellikleri ve bölgeyi nasıl keşfedeceğiniz birlikte değerlendirilir. Nevşehir’in Ürgüp ilçesinde bulunan **Yıldız Otel**, Ürgüp merkezindeki konumuyla Kapadokya gezisi planlayan misafirler için konaklama seçeneklerinden biridir. Otel 1989’dan bu yana misafir ağırlıyor; 2025 yılında kapsamlı bir restorasyon geçirdi.
+
+## Yıldız Otel’in Ürgüp’te başlayan hikâyesi
+
+Yıldız Otel, Kapadokya’nın önemli yerleşimlerinden Ürgüp’te 1989 yılında hizmet vermeye başladı. Aile işletmesi olarak yerli ve yabancı misafirlerini ağırlamayı sürdüren otel, 35 yılı aşkın konaklama deneyiminin ardından 2025’te kapsamlı bir restorasyon gerçekleştirdi. Bu yenilenme, otelin konuklarına sunduğu konaklama deneyiminin bugünkü bölümünü oluşturuyor.
+
+Otel ve hizmet anlayışı hakkında daha fazla bilgi için [Yıldız Otel’in tarihçesini](/about) inceleyebilirsiniz.
+
+## Ürgüp merkezindeki konumuyla Kapadokya’yı keşfedin
+
+Ürgüp’te merkezi bir konaklama yeri arayanlar için otelin şehir içindeki konumu günlük planlamayı kolaylaştırabilir. Otel, Ürgüp otogarına 300 metre, çarşı merkezine ise 500 metre mesafede bulunuyor. Böylece Ürgüp’teki yeme içme ve alışveriş noktalarına ulaşırken, bölgedeki diğer duraklar için de Ürgüp’ü başlangıç noktası olarak değerlendirebilirsiniz.
+
+Kapadokya gezinize Göreme, Avanos, Uçhisar ve çevredeki vadileri eklemek isterseniz ziyaret sırasını ulaşım şeklinize, mevsime ve güncel ziyaret koşullarına göre planlayın. Ürgüp’ten başlayan örnek bir rota için [Kapadokya’da 2 günlük gezi planı yazımıza](/blog/kapadokya-2-gunluk-gezi-plani-urgup-cikisli) göz atabilirsiniz.
+
+## İhtiyacınıza göre değişen oda seçenekleri
+
+Kapadokya otel seçeneklerini karşılaştırırken her odanın aynı özellikleri sunduğunu varsaymamak gerekir. Yıldız Otel’de oda seçenekleri ve donanımları birbirinden farklıdır. Örneğin **Havuzlu King Suit** oda içinde havuzuyla, **Özel Teraslı ve Jakuzili King Suit** özel terası ve jakuzisiyle öne çıkar. **Jakuzili ve Balkonlu Suit** ise balkon ve jakuzi arayan misafirler için farklı bir seçenektir.
+
+Deluxe ve Twin Taş Oda gibi alternatiflerin özellikleri de oda bazında değişir. Oda büyüklüğü, yatak düzeni ve sunulan olanakları seyahat planınıza göre karşılaştırmak için [tüm oda seçeneklerini](/rooms) inceleyebilirsiniz. Oda sayfalarında her seçeneğin güncel detaylarını kontrol ederek size uygun Ürgüp konaklamasını belirleyin.
+
+## Ürgüp konaklama planınızı oluşturun
+
+Ürgüp’te konaklamak, Kapadokya’da geçireceğiniz zamanı kendi ilgi alanlarınıza göre planlamanız için bir başlangıç noktası sunar. Tarihî alanları, vadileri ve bölgenin farklı yerleşimlerini gezi programınıza eklerken ziyaret saatlerini ve ulaşım koşullarını önceden kontrol edin. Böylece otel konumunu, görmek istediğiniz yerler ve ayırabileceğiniz zamanla birlikte değerlendirebilirsiniz.
+
+Yıldız Otel’in odaları ve konaklama seçenekleri hakkında ayrıntı almak için [oda sayfasını](/rooms), müsaitlik ve rezervasyon bilgileri için [rezervasyon sayfasını](/reservation) ziyaret edin.`,
+  },
+  {
     slug: "kapadokya-2-gunluk-gezi-plani-urgup-cikisli",
     title: "Kapadokya’da 2 Günlük Gezi Planı: Ürgüp’ten Başlayan Rota",
     excerpt:
@@ -83,14 +126,26 @@ Ulaşım ve durakları tek tek planlamak yerine rehberli bir program düşünüy
   },
   {
     slug: "kapadokya-gezilecek-yerler",
-    title: "Kapadokya’da Gezilecek Yerler: Vadiler, Müzeler, Yeraltı Şehirleri ve Fotoğraf Noktaları",
+    title:
+      "Kapadokya’da Gezilecek Yerler: Vadiler, Müzeler, Yeraltı Şehirleri ve Fotoğraf Noktaları",
     excerpt:
-    "Kapadokya’da gezilecek yerler rehberi: Devrent, Paşabağları–Zelve, Göreme Açık Hava Müzesi, Uçhisar, Avanos, Kızılçukur ve Derinkuyu/Kaymaklı yeraltı şehirleri.",  
+      "Kapadokya’da gezilecek yerler rehberi: Devrent, Paşabağları–Zelve, Göreme Açık Hava Müzesi, Uçhisar, Avanos, Kızılçukur ve Derinkuyu/Kaymaklı yeraltı şehirleri.",
     coverImage: "/images/banner.jpg",
     publishedAt: "2026-01-20",
     author: "Yıldız Otel",
     categories: ["Gezi Rehberi"],
-    tags: ["Kapadokya", "Gezilecek Yerler", "Göreme", "Uçhisar", "Avanos", "Zelve", "Paşabağları", "Derinkuyu", "Kaymaklı", "Ihlara"],
+    tags: [
+      "Kapadokya",
+      "Gezilecek Yerler",
+      "Göreme",
+      "Uçhisar",
+      "Avanos",
+      "Zelve",
+      "Paşabağları",
+      "Derinkuyu",
+      "Kaymaklı",
+      "Ihlara",
+    ],
     content: `## Kapadokya’yı Gezmeye Nereden Başlamalı?
 
 Kapadokya, yalnızca peri bacalarından ibaret değil; kaya oyma kiliseler, vadiler, açık hava müzeleri, yeraltı şehirleri ve gün batımı manzaralarıyla günlerce keşfedilecek bir bölge. İlk kez geliyorsanız en pratik başlangıç **Ürgüp - Göreme - Uçhisar - Avanos** hattıdır. Bu çekirdek hattı gezdikten sonra vaktinize göre vadileri, yeraltı şehirlerini ve çevre rotaları ekleyebilirsiniz.
@@ -273,7 +328,8 @@ Kapadokya seyahatinizi planlarken bu rotayı temel alabilir, ilgi alanlarınıza
   },
   {
     slug: "kapadokyada-yapilacak-aktiviteler",
-    title: "Kapadokya’da Yapılacak Aktiviteler: Balon, ATV, Yürüyüş, Turlar ve Fotoğraf Noktaları",
+    title:
+      "Kapadokya’da Yapılacak Aktiviteler: Balon, ATV, Yürüyüş, Turlar ve Fotoğraf Noktaları",
     excerpt:
       "Kapadokya’da yapılacak aktiviteler rehberi: balon turu, gün doğumu manzaraları, vadi yürüyüşleri, yeraltı şehirleri, ATV–jeep safari, at binme ve daha fazlası.",
     coverImage: "/images/turlar/tur34.jpg",
@@ -291,7 +347,7 @@ Kapadokya seyahatinizi planlarken bu rotayı temel alabilir, ilgi alanlarınıza
       "Uçhisar",
       "Avanos",
       "Derinkuyu",
-      "Kaymaklı"
+      "Kaymaklı",
     ],
     content: `## Kapadokya’da Yapılacak Aktiviteler: Neye Göre Plan Yapmalı?
   
@@ -427,7 +483,7 @@ Genellikle şu durakları kapsar (tur firmasına göre değişebilir):
   - **Mavi saat**: şehir ışıkları + silüet manzaralar
     
     
-  Kapadokya’da aktiviteler, “tek bir tur” değil; doğru sırayla planlandığında birbirini tamamlayan deneyimlerdir. Balon (veya balon izleme) ile güne başlayıp, gün içinde kültür rotası ve vadilerle devam etmek; akşam da gün batımı aktiviteleriyle günü bitirmek Kapadokya’yı dolu dolu yaşatır.`
+  Kapadokya’da aktiviteler, “tek bir tur” değil; doğru sırayla planlandığında birbirini tamamlayan deneyimlerdir. Balon (veya balon izleme) ile güne başlayıp, gün içinde kültür rotası ve vadilerle devam etmek; akşam da gün batımı aktiviteleriyle günü bitirmek Kapadokya’yı dolu dolu yaşatır.`,
   },
   {
     slug: "kapadokyada-ne-yenir",
@@ -447,7 +503,7 @@ Genellikle şu durakları kapsar (tur firmasına göre değişebilir):
       "Avanos",
       "Ürgüp",
       "Uçhisar",
-      "Yöresel Lezzetler"
+      "Yöresel Lezzetler",
     ],
     content: `## Kapadokya Mutfağı: Taş Fırınlar, Çömlek Lezzetleri ve Bağ Kültürü
   
@@ -584,11 +640,12 @@ Genellikle şu durakları kapsar (tur firmasına göre değişebilir):
 
   Kapadokya, gezisi kadar sofralarıyla da akılda kalan bir yer. Bu listedeki lezzetleri denedikçe, bölgenin çömlek ve bağ kültürünün mutfağa nasıl yansıdığını daha iyi hissedeceksiniz.
 
-  `
+  `,
   },
   {
     slug: "kapadokya-balon-turu-guvenli-mi-fiyatlar",
-    title: "Kapadokya Balon Turu – Güvenli mi? Fiyatlar, Kurallar ve Bilmeniz Gerekenler",
+    title:
+      "Kapadokya Balon Turu – Güvenli mi? Fiyatlar, Kurallar ve Bilmeniz Gerekenler",
     excerpt:
       "Kapadokya balon turu güvenli mi, fiyatlar neye göre değişir, kimler katılabilir? Balon turu hakkında merak edilen tüm soruların net ve güncel cevapları.",
     coverImage: "/images/turlar/balon2.jpg",
@@ -603,7 +660,7 @@ Genellikle şu durakları kapsar (tur firmasına göre değişebilir):
       "Fiyatlar",
       "Göreme",
       "Ürgüp",
-      "Uçhisar"
+      "Uçhisar",
     ],
     content: `## Kapadokya Balon Turu Hakkında Genel Bilgi
   
@@ -704,13 +761,14 @@ Genellikle şu durakları kapsar (tur firmasına göre değişebilir):
   
   Doğru zamanda, doğru beklentiyle yapıldığında Kapadokya gezisinin **en unutulmaz anlarından biri** olur.
   
-  `},
+  `,
+  },
 ];
 
 export function getAllBlogPosts() {
   return [...blogPosts].sort(
     (a, b) =>
-      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
   );
 }
 

@@ -16,6 +16,17 @@ body {
   @apply text-base leading-relaxed text-gray-700;
 }
 
+@media (max-width: 767px) {
+  .page-hero__mobile-hidden-current,
+  .page-hero__mobile-hidden-separator {
+    display: none;
+  }
+
+  .home-slider-slide {
+    background-position: 54% center;
+  }
+}
+
 /* Footer "alttan çıkıyormuş" efekti için içerik üst katmanda dursun */
 main {
   position: relative;

@@ -9,10 +9,10 @@ export default function CallToActionBanner({ locale = "tr" }: { locale?: "tr" | 
         >
             <div className="bg-black/50 absolute inset-0 z-0"></div>
             <div className="relative z-10 px-6 font-cormorant">
-                <h2 className="text-3xl md:text-5xl font-bold mb-4 font-cormorant">
+                <h2 className="text-2xl md:text-5xl font-bold mb-4 font-cormorant">
                     {locale === "en" ? enHomeContent.callToAction.heading : "Kapadokya Tatiline Hazır Mısınız?"}
                 </h2>
-                <p className="text-lg md:text-xl mb-6 font-cormorant">
+                <p className="text-base md:text-xl mb-6 font-cormorant">
                     {locale === "en"
                         ? enHomeContent.callToAction.description
                         : "Konaklamanızı bugünden ayırtın ve unutulmaz anlar yaşayın."}

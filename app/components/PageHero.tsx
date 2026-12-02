@@ -13,6 +13,7 @@ type PageHeroProps = {
   subtitle: string;
   backgroundImage: string;
   breadcrumbs: BreadcrumbItem[];
+  hideCurrentPageOnMobile?: boolean;
 };
 
 export default function PageHero({
@@ -20,6 +21,7 @@ export default function PageHero({
   subtitle,
   backgroundImage,
   breadcrumbs,
+  hideCurrentPageOnMobile = false,
 }: PageHeroProps) {
   const lastIndex = Math.max(0, breadcrumbs.length - 1);
 
@@ -38,8 +40,8 @@ export default function PageHero({
       <div className="absolute inset-0 bg-black/60" />
 
       <div className="relative z-10 text-center text-white mb-24">
-        <h1 className="text-3xl md:text-5xl mb-4 tracking-wider">{title}</h1>
-        <p className="text-base md:text-base tracking-widest text-gray-100">
+        <h1 className="text-2xl md:text-5xl mb-4 tracking-wider">{title}</h1>
+        <p className="text-sm md:text-base tracking-widest text-gray-100">
           {subtitle}
         </p>
 
@@ -49,6 +51,8 @@ export default function PageHero({
         >
           {breadcrumbs.map((item, idx) => {
             const isLast = idx === lastIndex;
+            const hideCurrentPage = hideCurrentPageOnMobile && isLast;
+            const hideSeparator = hideCurrentPageOnMobile && idx === lastIndex - 1;
             const content =
               item.href && !isLast ? (
                 <Link
@@ -64,11 +68,18 @@ export default function PageHero({
             return (
               <span
                 key={`${item.label}-${idx}`}
-                className="inline-flex gap-2"
+                className={`inline-flex gap-2 ${hideCurrentPage ? "page-hero__mobile-hidden-current" : ""}`}
                 aria-current={isLast ? "page" : undefined}
               >
                 {content}
-                {!isLast ? <span aria-hidden="true">•</span> : null}
+                {!isLast ? (
+                  <span
+                    className={hideSeparator ? "page-hero__mobile-hidden-separator" : ""}
+                    aria-hidden="true"
+                  >
+                    •
+                  </span>
+                ) : null}
               </span>
             );
           })}

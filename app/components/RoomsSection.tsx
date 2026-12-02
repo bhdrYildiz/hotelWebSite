@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
-import "swiper/css/navigation";
-import { Navigation } from "swiper/modules";
 import { FaArrowRight, FaArrowLeft, FaBed, FaUsers, FaStar, FaWifi } from "react-icons/fa";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -16,6 +14,9 @@ import { enHomeContent } from "../data/enHomeContent";
 const RoomsSection = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
     const [activeRoom, setActiveRoom] = useState(0);
     const [swiperInstance] = useState<SwiperType | null>(null);
+    const imageSwiper = useRef<SwiperType | null>(null);
+    const arrowTouchStart = useRef<{ x: number; y: number } | null>(null);
+    const suppressArrowClickUntil = useRef(0);
     const activeRoomData = rooms[activeRoom];
     const englishRoom = locale === "en"
         ? enHomeContent.rooms.detailsByRoom[activeRoomData.id as keyof typeof enHomeContent.rooms.detailsByRoom]
@@ -23,6 +24,47 @@ const RoomsSection = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
     const roomName = englishRoom?.name ?? activeRoomData.name;
     const roomDescription = englishRoom?.description ?? activeRoomData.description;
     const roomFeatures = englishRoom?.features ?? activeRoomData.features;
+    const handleArrowTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest(".room-image-nav-prev, .room-image-nav-next")) {
+            arrowTouchStart.current = null;
+            return;
+        }
+
+        const touch = event.touches[0];
+        arrowTouchStart.current = { x: touch.clientX, y: touch.clientY };
+        suppressArrowClickUntil.current = 0;
+    };
+    const handleArrowTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+        const start = arrowTouchStart.current;
+        arrowTouchStart.current = null;
+        if (!start) return;
+
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - start.x;
+        const deltaY = touch.clientY - start.y;
+        if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+        if (deltaX < 0) {
+            imageSwiper.current?.slideNext();
+        } else {
+            imageSwiper.current?.slidePrev();
+        }
+
+        suppressArrowClickUntil.current = Date.now() + 500;
+    };
+    const handleImageArrowClick = (direction: "prev" | "next") => {
+        if (Date.now() < suppressArrowClickUntil.current) {
+            suppressArrowClickUntil.current = 0;
+            return;
+        }
+
+        if (direction === "prev") {
+            imageSwiper.current?.slidePrev();
+        } else {
+            imageSwiper.current?.slideNext();
+        }
+    };
 
     return (
         <section className="relative bg-white py-20 font-cormorant overflow-x-hidden" id="rooms">
@@ -190,14 +232,20 @@ const RoomsSection = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
 
                             <div className="hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-3rem)] h-[calc(100%-3rem)] border-2 border-[#ab9a8b] z-0 pointer-events-none"></div>
 
-                            <div className="group relative w-full h-full max-w-[500px] max-h-[450px] z-10">
+                            <div
+                                className="group relative w-full h-full max-w-[500px] max-h-[450px] z-10"
+                                onTouchStartCapture={handleArrowTouchStart}
+                                onTouchEndCapture={handleArrowTouchEnd}
+                                onTouchCancelCapture={() => {
+                                    arrowTouchStart.current = null;
+                                }}
+                            >
                                 <Swiper
                                     key={activeRoom}
-                                    navigation={{
-                                        nextEl: '.room-image-nav-next',
-                                        prevEl: '.room-image-nav-prev',
+                                    onSwiper={(swiper) => {
+                                        imageSwiper.current = swiper;
                                     }}
-                                    modules={[Navigation]}
+                                    speed={250}
                                     className="w-full h-[320px] sm:h-[420px] lg:h-[450px]"
                                 >
 
@@ -221,6 +269,7 @@ const RoomsSection = ({ locale = "tr" }: { locale?: "tr" | "en" }) => {
                                 </Swiper>
                                 <button
                                     type="button"
+                                    onClick={() => handleImageArrowClick("prev")}
                                     aria-label={locale === "en" ? "Previous room image" : "Önceki oda görseli"}
                                     className="room-image-nav-prev absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11
 bg-white hover:bg-[#ab9a8b] text-[#1c2c34] hover:text-white flex items-center justify-center
@@ -230,6 +279,7 @@ transition-all duration-300 shadow-lg opacity-100 lg:opacity-0 lg:group-hover:op
 
                                 <button
                                     type="button"
+                                    onClick={() => handleImageArrowClick("next")}
                                     aria-label={locale === "en" ? "Next room image" : "Sonraki oda görseli"}
                                     className="room-image-nav-next absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11
 bg-white hover:bg-[#ab9a8b] text-[#1c2c34] hover:text-white flex items-center justify-center

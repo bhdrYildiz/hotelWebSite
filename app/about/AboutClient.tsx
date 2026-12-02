@@ -294,7 +294,7 @@ export default function AboutClient({ locale = "tr" }: { locale?: "tr" | "en" })
                 {[
                   '/images/room-106/106-4.jpeg',
                   '/images/otelBahce/resim2.jpg',
-                  '/images/room-104/104-1.jpg',
+                  '/images/room-105/105-1.jpeg',
                   '/images/otelBahce/resim4.jpg'
                 ].map((src, index) => (
                   <div key={index} className="relative aspect-square hover:scale-105 transition-all duration-300 overflow-hidden bg-white">

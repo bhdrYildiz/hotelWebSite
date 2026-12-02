@@ -552,6 +552,11 @@ export const enHomeContent = {
     next: "Next",
     allPosts: "VIEW ALL POSTS",
     posts: {
+      "urgup-otel-rehberi-yildiz-otel-kapadokya": {
+        title: "Ürgüp Hotel Guide: The Story of Yıldız Hotel in Cappadocia",
+        excerpt:
+          "Discover the story of Yıldız Hotel in central Ürgüp, from its beginnings in 1989 to its 2025 renovation, room options and location for exploring Cappadocia.",
+      },
       "kapadokya-2-gunluk-gezi-plani-urgup-cikisli": {
         title: "A 2-Day Cappadocia Itinerary: A Route Starting in Ürgüp",
         excerpt:
