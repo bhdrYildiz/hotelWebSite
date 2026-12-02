@@ -54,7 +54,7 @@ export default function EnglishHomePage() {
           <FacilitiesSection locale="en" />
           <div
             className="relative h-[500px] bg-fixed bg-center bg-cover"
-            style={{ backgroundImage: "url('/images/otelBahce/resim6.jpeg')" }}
+            style={{ backgroundImage: "url('/images/otelBahce/resim6.webp')" }}
           />
           <ToursSection locale="en" />
           <TestimonialsSection locale="en" />

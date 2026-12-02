@@ -56,7 +56,7 @@ const Home: NextPage = () => {
           <FacilitiesSection />
           <div
             className="relative h-[500px] bg-fixed bg-center bg-cover"
-            style={{ backgroundImage: "url('/images/otelBahce/resim6.jpeg')" }}
+            style={{ backgroundImage: "url('/images/otelBahce/resim6.webp')" }}
           >
           </div>
           <ToursSection />
