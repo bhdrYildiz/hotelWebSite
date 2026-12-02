@@ -5,15 +5,15 @@ import { enHomeContent } from "../data/enHomeContent";
 
 const slides = [
     {
-        image: "/images/otelBahce/yenigorsel3.jpg",
+        image: "/images/otelBahce/yenigorsel3.webp",
         alt: "Yıldız Otel&apos;e Hoşgeldiniz",
     },
     {
-        image: "/images/otelBahce/resim7.jpeg",
+        image: "/images/otelBahce/resim7.webp",
         alt: "Yıldız Otel&apos;e Hoşgeldiniz",
     },
     {
-        image: "/images/otelBahce/yenigorsel2.jpg",
+        image: "/images/otelBahce/yenigorsel2.webp",
         alt: "Yıldız Otel&apos;e Hoşgeldiniz",
     },
 ];
